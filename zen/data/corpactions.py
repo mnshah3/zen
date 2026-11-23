@@ -111,8 +111,9 @@ def _d(raw: str) -> date | None:
     return None
 
 
-def fetch(start: date, end: date, session=None, chunk_days: int = 365) -> pd.DataFrame:
-    """Corporate actions with an ex-date in the range.
+def fetch(start: date, end: date, session=None, chunk_days: int = 365, api: str = API) -> pd.DataFrame:
+    """Corporate actions with an ex-date in the range (`api`: the main board's feed by default;
+    zen.data.sme passes NSE Emerge's, index=sme).
 
     Requested in chunks: the endpoint silently truncates long ranges, and a
     short result would look like "no splits happened".
@@ -129,7 +130,7 @@ def fetch(start: date, end: date, session=None, chunk_days: int = 365) -> pd.Dat
     while cur <= end:
         stop = min(cur + timedelta(days=chunk_days), end)
         try:
-            r = s.get(API.format(frm=f"{cur:%d-%m-%Y}", to=f"{stop:%d-%m-%Y}"), timeout=90)
+            r = s.get(api.format(frm=f"{cur:%d-%m-%Y}", to=f"{stop:%d-%m-%Y}"), timeout=90)
             r.raise_for_status()
             payload = r.json()
         except Exception as e:

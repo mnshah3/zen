@@ -110,6 +110,14 @@ jobs:
         timeout-minutes: 15
         run: python -m jobs.update_brsr --days 10
 
+      # NSE Emerge, the SME board (zen/data/sme.py): its list, about 90 companies' quote facts (the
+      # whole board in a week), the week's filings, half-yearly results, shareholding and corporate
+      # actions, into data/sme. Research data, read by no strategy. A few minutes. Never fatal.
+      - name: NSE Emerge (SME) companies
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python -m jobs.update_sme --days 7
+
       - name: commit new data
         run: |
           git config user.name  "zen-bot"
@@ -125,6 +133,7 @@ jobs:
           [ ! -d data/segments ] || git add data/segments
           [ ! -d data/rpt ] || git add data/rpt
           [ ! -d data/brsr ] || git add data/brsr
+          [ ! -d data/sme ] || git add data/sme
           [ ! -d data/bse_announcements ] || git add data/bse_announcements
           [ ! -f data/reference/bse_scrips.parquet ] || git add data/reference/bse_scrips.parquet
           git add data/reference/industry_nse.parquet

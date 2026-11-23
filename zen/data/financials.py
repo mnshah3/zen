@@ -330,8 +330,9 @@ def _warm(s, tries: int = 2) -> None:
 
 def listing(symbol: str | None = None, start: date | None = None,
             end: date | None = None, session=None, page_size: int = 100,
-            max_pages: int = 200) -> pd.DataFrame:
-    """Financial filings, by symbol or across a broadcast-date window.
+            max_pages: int = 200, index: str = "equities") -> pd.DataFrame:
+    """Financial filings, by symbol or across a broadcast-date window. `index` is NSE's board:
+    "equities" (the main board, the default) or "sme" (NSE Emerge, zen.data.sme).
 
     The feed mixes "Integrated Filing- Financials" with governance filings;
     only the former carry figures, so the rest are dropped here rather than
@@ -342,7 +343,7 @@ def listing(symbol: str | None = None, start: date | None = None,
 
     raw = []
     if symbol:
-        r = s.get(BY_SYMBOL.format(symbol=symbol), timeout=60)
+        r = s.get(BY_SYMBOL.format(symbol=symbol).replace("index=equities", f"index={index}"), timeout=60)
         r.raise_for_status()
         raw = _rows(r.json())
     else:
@@ -350,7 +351,7 @@ def listing(symbol: str | None = None, start: date | None = None,
             raise ValueError("a date range is required when no symbol is given")
         for page in range(1, max_pages + 1):
             url = BY_RANGE.format(frm=f"{start:%d-%m-%Y}", to=f"{end:%d-%m-%Y}",
-                                  size=page_size, page=page)
+                                  size=page_size, page=page).replace("index=equities", f"index={index}")
             # A failed page used to log a warning and stop, returning whatever
             # had arrived so far as if it were the whole window. That is how
             # the March 2025 quarter came to hold 1,516 companies against about

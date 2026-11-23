@@ -112,13 +112,14 @@ def parse_shareholding(rows: list) -> pd.DataFrame:
     return pd.DataFrame(out, columns=SH_COLUMNS)
 
 
-def fetch_shareholding(start: date, end: date, session=None, chunk_days: int = 30) -> pd.DataFrame:
-    """Every shareholding filing broadcast between start and end, in chunks NSE answers quickly."""
+def fetch_shareholding(start: date, end: date, session=None, chunk_days: int = 30, api: str = SH_API) -> pd.DataFrame:
+    """Every shareholding filing broadcast between start and end, in chunks NSE answers quickly (`api`:
+    the main board's feed by default; zen.data.sme passes NSE Emerge's, index=sme)."""
     s = session or _session()
     frames, d = [], start
     while d <= end:
         e = min(end, d + timedelta(days=chunk_days - 1))
-        url = SH_API.format(start=f"{d:%d-%m-%Y}", end=f"{e:%d-%m-%Y}")
+        url = api.format(start=f"{d:%d-%m-%Y}", end=f"{e:%d-%m-%Y}")
         try:
             r = s.get(url, timeout=60)
             r.raise_for_status()

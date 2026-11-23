@@ -99,8 +99,9 @@ def _trade_date(an_dt: datetime) -> date:
     return d
 
 
-def fetch(start: date, end: date, session=None, strict: bool = False) -> pd.DataFrame:
-    """Announcements published between start and end, inclusive.
+def fetch(start: date, end: date, session=None, strict: bool = False, api: str = API) -> pd.DataFrame:
+    """Announcements published between start and end, inclusive. `api` is the feed's URL template:
+    the main board's by default; zen.data.sme passes NSE Emerge's (index=sme), same rows.
 
     Fetched a day at a time: the endpoint truncates long ranges without
     saying so, and a silently short result here would look like "no news".
@@ -111,7 +112,7 @@ def fetch(start: date, end: date, session=None, strict: bool = False) -> pd.Data
     frames, d = [], start
 
     while d <= end:
-        url = API.format(frm=f"{d:%d-%m-%Y}", to=f"{d:%d-%m-%Y}")
+        url = api.format(frm=f"{d:%d-%m-%Y}", to=f"{d:%d-%m-%Y}")
         try:
             r = s.get(url, timeout=40)
             r.raise_for_status()
