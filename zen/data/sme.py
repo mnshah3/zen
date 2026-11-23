@@ -274,6 +274,27 @@ def _ties(a, b) -> bool | None:
     return abs(a - b) <= max(TIE_ABS, TIE * max(abs(a), abs(b)))
 
 
+def checks(f: dict, ind_as: bool) -> tuple:
+    """Whether a period's lines add up: (total income is revenue plus other income, profit before tax is income
+    less expenses with the exceptional and extraordinary items, profit is profit before tax less tax with the
+    associates' share, discontinued operations and, under Indian GAAP, the minority's share). Filers sign the
+    exceptional, extraordinary and minority lines either way, so either sign adds up. None where a line is not filed."""
+    g = lambda k: None if f.get(k) is None or (isinstance(f.get(k), float) and f.get(k) != f.get(k)) else float(f[k])   # noqa: E731
+    known = [g("revenue"), g("other_income")]
+    inc = _ties(g("total_income"), sum(known)) if all(x is not None for x in known) else None
+    pbt_ok = None
+    if g("total_income") is not None and g("total_expenses") is not None and g("pbt") is not None:
+        x = (g("exceptional_items") or 0.0) + (g("extraordinary_items") or 0.0)
+        base = g("total_income") - g("total_expenses")
+        pbt_ok = bool(_ties(g("pbt"), base + x) or _ties(g("pbt"), base - x))
+    profit_ok = None
+    if g("pbt") is not None and g("tax") is not None and g("profit") is not None:
+        base = g("pbt") - g("tax") + (g("associates") or 0.0) + (g("discontinued") or 0.0)
+        m = 0.0 if ind_as else (g("minority_share") or 0.0)
+        profit_ok = bool(_ties(g("profit"), base - m) or _ties(g("profit"), base + m))
+    return inc, pbt_ok, profit_ok
+
+
 def parse_results(content: bytes) -> list[dict]:
     """The half year (kind "H") and, where the filing carries it, the year to the same date (kind "Y")
     of one SME results XBRL, each with the balance sheet at that date. [] for a document with neither."""
@@ -319,16 +340,24 @@ def parse_results(content: bytes) -> list[dict]:
         a, b = spans[c]
         return (b - a).days + 1
 
-    halves = [c for c in spans if HALF_DAYS[0] <= days(c) <= HALF_DAYS[1] and any(k[1] == c for k in facts)]
-    if not halves:
+    def filled(c):
+        return any(k[1] == c for k in facts)
+
+    halves = [c for c in spans if HALF_DAYS[0] <= days(c) <= HALF_DAYS[1] and filled(c)]
+    all_years = [c for c in spans if YEAR_DAYS[0] <= days(c) <= YEAR_DAYS[1] and filled(c)]
+    # an SME company that reports every quarter files its March results as the quarter and the year, with no half
+    # year in them: the year is read (kind "Y"), and its second half is the year less its first (research/sme.py)
+    if not halves and not all_years:
         return []
     texts = {k: next((facts[(tag, c)] for c in spans if (tag, c) in facts), None) for k, tag in TEXT_TAGS.items()}
-    half = max(halves, key=lambda c: (spans[c][1], sum(1 for k in facts if k[1] == c)))
-    end = spans[half][1]
-    years = [c for c in spans if YEAR_DAYS[0] <= days(c) <= YEAR_DAYS[1] and spans[c][1] == end
-             and any(k[1] == c for k in facts)]
+    rank = lambda c: (spans[c][1], sum(1 for k in facts if k[1] == c))          # noqa: E731
+    half = max(halves, key=rank) if halves else None
+    end = spans[half][1] if half else spans[max(all_years, key=rank)][1]
+    years = [c for c in all_years if spans[c][1] == end]
+    years.sort(key=rank, reverse=True)
     inst = next((c for c, d in instants.items() if d == end), None)
-    ind_as = (("ProfitLossForPeriod", half) in facts or ("Equity", inst) in facts
+    main = half or years[0]
+    ind_as = (("ProfitLossForPeriod", main) in facts or ("Equity", inst) in facts
               or ("BorrowingsNoncurrent", inst) in facts) and ("ShareholdersFunds", inst) not in facts
 
     def pick(tags: dict, ctx) -> dict:
@@ -348,23 +377,11 @@ def parse_results(content: bytes) -> list[dict]:
         bs["equity_owners"] = bs["equity"] - (bs["minority"] or 0.0) if ind_as else bs["equity"]
     nature = (texts.get("nature") or "").lower()
     rows = []
-    for kind, c in [("H", half)] + [("Y", y) for y in years[:1]]:
+    for kind, c in ([("H", half)] if half else []) + [("Y", y) for y in years[:1]]:
         f = pick(DURATION_TAGS, c)
         if f["profit_owners"] is None:
             f["profit_owners"] = f["profit"]
-        known = [f[k] for k in ("revenue", "other_income")]
-        inc = _ties(f["total_income"], sum(known)) if all(x is not None for x in known) else None
-        # exceptional and extraordinary items are signed either way by filers: the lines add up if either sign does
-        pbt_ok = None
-        if f["total_income"] is not None and f["total_expenses"] is not None and f["pbt"] is not None:
-            x = (f["exceptional_items"] or 0.0) + (f["extraordinary_items"] or 0.0)
-            base = f["total_income"] - f["total_expenses"]
-            pbt_ok = bool(_ties(f["pbt"], base + x) or _ties(f["pbt"], base - x))
-        profit_ok = None
-        if f["pbt"] is not None and f["tax"] is not None and f["profit"] is not None:
-            side = (f["pbt"] - f["tax"] + (f["associates"] or 0.0) + (f["discontinued"] or 0.0)
-                    - (0.0 if ind_as else (f["minority_share"] or 0.0)))
-            profit_ok = bool(_ties(f["profit"], side))
+        inc, pbt_ok, profit_ok = checks(f, ind_as)
         rows.append({"symbol": texts.get("symbol"), "company": texts.get("company"), "isin": texts.get("isin"),
                      "consolidated": nature.startswith("cons"), "ind_as": bool(ind_as),
                      "audited": (texts.get("audited") or "").lower().startswith("audit"),
@@ -390,12 +407,21 @@ def fetch_results(start: date, end: date, session=None, tried: set | None = None
     lst = lst[~lst["xbrl_url"].isin(tried)].sort_values("broadcast_dt")
     if limit is not None:
         lst = lst.head(limit)
+    return read_listed(lst, s, pause)
+
+
+def read_listed(lst: pd.DataFrame, s, pause: float = 0.5) -> tuple[pd.DataFrame, list[dict]]:
+    """Read each listed filing's XBRL (columns symbol, period_end, broadcast_dt, xbrl_url and, from NSE's listing,
+    consolidated: where it is missing the document's own basis is kept)."""
+    rows, log_ = [], []
+    if "consolidated" not in lst:
+        lst = lst.assign(consolidated=None)
     for r in lst.itertuples():
         try:
             resp = s.get(r.xbrl_url, timeout=60)
             resp.raise_for_status()
             got = parse_results(resp.content)
-            outcome = "ok" if got else "no half year"
+            outcome = "ok" if any(g["kind"] == "H" for g in got) else "year only" if got else "no half year"
         except Exception as e:                                         # noqa: BLE001 - tried again next run
             log.warning("%s %s: %s", r.symbol, r.xbrl_url, e)
             got, outcome = [], None
@@ -404,9 +430,11 @@ def fetch_results(start: date, end: date, session=None, tried: set | None = None
                          "broadcast_dt": r.broadcast_dt, "outcome": outcome, "tried_at": datetime.now().replace(microsecond=0)})
         for g in got:
             # the listing's own symbol, period and basis win: a filer's document can carry another's symbol
-            g.update(symbol=r.symbol, broadcast_dt=r.broadcast_dt, xbrl_url=r.xbrl_url, consolidated=bool(r.consolidated))
-            if g["kind"] == "H" and g["period_end"] != r.period_end:
-                g["kind"] = "H?"           # the document's half year is not the one the listing says: kept, never read
+            g.update(symbol=r.symbol, broadcast_dt=r.broadcast_dt, xbrl_url=r.xbrl_url)
+            if r.consolidated is not None and not pd.isna(r.consolidated):
+                g["consolidated"] = bool(r.consolidated)
+            if g["kind"] in ("H", "Y") and g["period_end"] != pd.Timestamp(r.period_end).date():
+                g["kind"] += "?"           # the document's period is not the one the listing says: kept, never read
             rows.append(g)
         if pause:
             time.sleep(pause)
@@ -462,8 +490,18 @@ def _typed_results(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def recheck(df: pd.DataFrame) -> pd.DataFrame:
+    """The rows with their checks worked out again from their own lines (checks), as typed for storage."""
+    out = df.copy()
+    got = [checks(r, bool(r["ind_as"])) for r in out.to_dict("records")]
+    for i, c in enumerate(("income_ties", "pbt_ties", "profit_ties")):
+        out[c] = pd.array([x[i] for x in got], dtype="boolean")
+    return out
+
+
 def write_results(df: pd.DataFrame, out_dir: Path = RESULTS_DIR) -> list[Path]:
-    """One parquet per year of period end; a filing's rows are keyed by its XBRL address and kind."""
+    """One parquet per year of period end; a filing's rows are keyed by its XBRL address and kind. The checks are
+    worked out again on every write, for the rows already stored too."""
     if df.empty:
         return []
     df = _typed_results(df)
@@ -473,7 +511,7 @@ def write_results(df: pd.DataFrame, out_dir: Path = RESULTS_DIR) -> list[Path]:
         p.parent.mkdir(parents=True, exist_ok=True)
         if p.exists():
             chunk = pd.concat([_typed_results(pd.read_parquet(p)), chunk], ignore_index=True)
-        chunk = chunk.drop_duplicates(["xbrl_url", "kind"], keep="last").sort_values(["symbol", "period_end", "broadcast_dt", "kind"])
+        chunk = recheck(chunk.drop_duplicates(["xbrl_url", "kind"], keep="last").sort_values(["symbol", "period_end", "broadcast_dt", "kind"]))
         chunk.to_parquet(p, index=False, compression="zstd")
         written.append(p)
     return written

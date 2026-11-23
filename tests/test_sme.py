@@ -127,3 +127,22 @@ def test_prices_one_row_a_session_and_factors_once():
     assert px["close"].tolist() == [10, 11] and px["series"].tolist() == ["SM", "SM"]
     f = sme_u.split_factors(con)
     assert len(f) == 1 and f["factor"].iloc[0] == pytest.approx(5 / 7)     # a re-announced bonus applied once
+
+
+def test_a_quarterly_filers_march_filing_gives_the_year():
+    # NSE Emerge companies may report every quarter: the March filing then holds the quarter and the year, no half year
+    rows = _rows("krishana_fy2026_quarterly_filer.xml")
+    assert [r["kind"] for r in rows] == ["Y"]
+    y = rows[0]
+    assert (y["period_start"], y["period_end"], y["days"]) == (date(2025, 4, 1), date(2026, 3, 31), 365)
+    assert y["revenue"] == 24180011000 and y["profit"] == 1801469000 and y["eps_basic"] == 29.14
+    assert y["income_ties"] and y["pbt_ties"] and y["profit_ties"]
+
+
+def test_minority_share_signed_either_way():
+    base = {"revenue": 100.0, "other_income": 0.0, "total_income": 100.0, "total_expenses": 60.0, "pbt": 40e6, "tax": 10e6,
+            "exceptional_items": 0.0, "extraordinary_items": 0.0, "associates": 0.0, "discontinued": 0.0}
+    # ARVINDPORT's way (Sep 2025): the minority's share filed as -6.6 lakh and added; ALUWIND's: filed as 1.38 lakh and added
+    assert sme.checks({**base, "minority_share": -6.6e5, "profit": 30e6 - 6.6e5}, False)[2]
+    assert sme.checks({**base, "minority_share": 1.38e5, "profit": 30e6 + 1.38e5}, False)[2]
+    assert not sme.checks({**base, "minority_share": 0.0, "profit": 25e6}, False)[2]

@@ -56,6 +56,7 @@ def main(argv=None) -> int:
     p.add_argument("--facts-limit", type=int, default=90, help="quote pages a night (about 1.1 s each)")
     p.add_argument("--results-limit", type=int, default=400, help="results XBRL files a run")
     p.add_argument("--only", default=",".join(PARTS))
+    p.add_argument("--reread", help="read again the results files a run recorded with this outcome (e.g. 'no half year')")
     a = p.parse_args(argv)
     parts = [x for x in a.only.split(",") if x]
     end = a.end or date.today()
@@ -135,6 +136,18 @@ def main(argv=None) -> int:
         except Exception as e:                                       # noqa: BLE001
             failed.append("results")
             log.error("results: %s", e)
+
+    if a.reread:
+        try:
+            t = pd.read_csv(sme.TRIED_FILE, parse_dates=["period_end", "broadcast_dt"])
+            again = t[t["outcome"] == a.reread]
+            rows, tried = sme.read_listed(again[["symbol", "period_end", "broadcast_dt", "xbrl_url"]], s)
+            sme.write_results(rows)
+            sme.save_tried(tried)
+            print(f"read again: {len(again):,} files, {len(rows):,} periods, outcomes {pd.Series([x['outcome'] for x in tried]).value_counts().to_dict()}")
+        except Exception as e:                                       # noqa: BLE001
+            failed.append("reread")
+            log.error("reread: %s", e)
 
     if failed:
         print(f"failed: {', '.join(failed)}")
