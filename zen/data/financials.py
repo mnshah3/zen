@@ -289,6 +289,16 @@ def _dt(raw) -> datetime | None:
     return None
 
 
+_NSE_ARCHIVES = re.compile(r"^https?://nsearchives\.nseindia\.(?:com|in)/", re.I)
+
+
+def doc_key(url) -> str:
+    """One key for one document. NSE has listed the same XBRL file under nsearchives.nseindia.com and,
+    since 2026, nsearchives.nseindia.in; keyed by the URL as listed, 681 filings were stored twice
+    (identical figures, found 30 Nov 2026). The URL itself is stored and fetched as listed."""
+    return _NSE_ARCHIVES.sub("https://nsearchives.nseindia.com/", str(url).strip())
+
+
 def _period(raw) -> date | None:
     v = _dt(raw)
     return v.date() if v else None

@@ -53,3 +53,13 @@ def test_dates_and_timestamps_can_be_mixed(tmp_path):
     as_date = pd.DataFrame([_row("u2", date(2025, 3, 31), 90.0, datetime(2025, 7, 1))])
     fin.write_parquet(as_date, tmp_path)           # used to raise ArrowTypeError
     assert len(pd.read_parquet(tmp_path / "2025-03.parquet")) == 2
+
+
+def test_one_document_under_either_of_nses_hosts_has_one_key():
+    # NSE listed the same XBRL file under .com and .in; keyed by the URL as listed, 681 were stored twice
+    from zen.data.financials import doc_key
+    com = "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1755614_09112026034141_WEB.xml"
+    assert doc_key(com.replace(".com/", ".in/")) == doc_key(com) == com
+    assert doc_key(" " + com + " ") == com
+    other = "https://www.bseindia.com/xml-data/corpfiling/AttachLive/x.xml"
+    assert doc_key(other) == other

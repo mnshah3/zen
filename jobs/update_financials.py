@@ -54,7 +54,7 @@ def main() -> int:
     # uses whichever version had been broadcast by each decision date.
     have = set()
     try:
-        have = {r[0] for r in con.execute("SELECT xbrl_url FROM financials").fetchall()}
+        have = {fin.doc_key(r[0]) for r in con.execute("SELECT xbrl_url FROM financials").fetchall()}
     except Exception:                                            # noqa: BLE001
         pass
     log.info("%d filing documents already stored", len(have))
@@ -89,7 +89,7 @@ def main() -> int:
             pass
         if not facts:
             return None
-        have.add(meta["xbrl_url"])
+        have.add(fin.doc_key(meta["xbrl_url"]))
         return fin._derive({**meta, **facts})
 
     def store_rows(rows) -> int:
@@ -117,7 +117,9 @@ def main() -> int:
             continue
 
         if not idx.empty:
-            idx = idx[~idx["xbrl_url"].isin(have)]
+            # one document under either of NSE's hosts is one document (fin.doc_key)
+            k = idx["xbrl_url"].map(fin.doc_key)
+            idx = idx[~k.isin(have) & ~k.duplicated()]
 
         if not idx.empty:
             session = fin._session()
