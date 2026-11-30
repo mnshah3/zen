@@ -87,7 +87,11 @@ def _mini_archive(path, extra_table: bool = False):
                           "fo_ban": ("observed_dt", "TIMESTAMP"), "insider": ("broadcast_dt", "TIMESTAMP"),
                           "fpi_sectors": ("observed_dt", "TIMESTAMP"), "ratings": ("an_dt", "TIMESTAMP"),
                           "index_members": ("observed_dt", "TIMESTAMP"),
-                          "rpt": ("broadcast_dt", "TIMESTAMP"), "segments": ("broadcast_dt", "TIMESTAMP")}.items():
+                          "rpt": ("broadcast_dt", "TIMESTAMP"), "segments": ("broadcast_dt", "TIMESTAMP"),
+                          # NSE Emerge (zen/data/sme.py)
+                          "sme_announcements": ("an_dt", "TIMESTAMP"), "sme_results": ("broadcast_dt", "TIMESTAMP"),
+                          "sme_shareholding": ("broadcast_dt", "TIMESTAMP"), "sme_corpactions": ("ex_date", "DATE"),
+                          "sme_facts": ("fetched_at", "TIMESTAMP"), "sme_list": ("listed", "TIMESTAMP")}.items():
         con.execute(f"CREATE TABLE {t} ({col} {typ}, tag VARCHAR)")
         if typ == "DATE":
             rows = [("2024-05-31", "before"), ("2024-06-03", "on"), ("2024-06-04", "after")]

@@ -118,10 +118,17 @@ CUTS = {
     "segments": ("broadcast_dt", "broadcast_dt < ?", "segment results broadcast before D 00:00"),
     # a report revised later holds the revised text, which was not public before the revision
     "brsr": ("filed", "coalesce(revised, filed) < ?", "BRSR reports filed, and not revised since, before D 00:00"),
+    # NSE Emerge, the SME board (zen/data/sme.py): research data apart from the main board's, read by no strategy
+    "sme_announcements": ("an_dt", "an_dt < ?", "NSE Emerge filings disseminated before D 00:00"),
+    "sme_results": ("broadcast_dt", "broadcast_dt < ?", "NSE Emerge results broadcast before D 00:00"),
+    "sme_shareholding": ("broadcast_dt", "broadcast_dt < ?", "NSE Emerge shareholding filings broadcast before D 00:00"),
+    "sme_corpactions": ("ex_date", "ex_date < ?", "NSE Emerge corporate actions with ex-date strictly before D"),
+    "sme_facts": ("fetched_at", "fetched_at < ?", "NSE Emerge quote facts as read before D 00:00"),
+    "sme_list": ("listed", "listed < ?", "NSE Emerge's list as read today, the companies listed before D"),
 }
 TIMESTAMP_CUTS = {"financials", "announcements", "shareholding", "pledges", "shareholding_detail",
                   "bank_results", "statements", "events", "bse_announcements", "surveillance", "bse_results", "fo_ban", "insider", "fpi_sectors", "ratings", "index_members",
-                  "rpt", "segments", "brsr"}
+                  "rpt", "segments", "brsr", "sme_announcements", "sme_results", "sme_shareholding", "sme_facts", "sme_list"}
 
 STATIC_NOTE = ("pit.StaticLabels is loaded once from the full archive and given to both runs, "
                "as jobs/backtest_v1.py does: the first-ever NSE industry label (v1 "
