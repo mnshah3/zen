@@ -1,9 +1,10 @@
 """BSE's daily prices (the equity bhavcopy) and its list of scrips with each one's group and market cap,
 for the companies NSE does not list: BSE's own main-board companies and BSE SME.
 
-NOT YET IN THE NIGHTLY RUN. BSE refuses GitHub's runners (zen.data.bse_results, measured 19 Oct 2026),
-and on 23 Nov 2026 its API host answered "Access Denied" from a home connection too after one or two
-requests in a row (www.bseindia.com/download answered). So nothing here is called by a scheduled job.
+NOT YET IN THE NIGHTLY RUN. BSE refuses GitHub's runners (zen.data.bse_results, measured 19 Oct 2026).
+From a home connection its API answers only requests that do not send back its bot manager's cookies
+(bse_results.session, 20 Nov 2026): on 23 Nov 2026 a session that kept them was answered "Access Denied"
+after its first request. So nothing here is called by a scheduled job.
 The owner's Cloudflare Worker (zen-portfolios bse-proxy/, not deployed) is the route: with BSE_PROXY
 (its address) and BSE_PROXY_KEY (its secret) set, every request goes through it. BSE's terms prohibit
 reproduction and redistribution of its data: what this fetches is kept in the private repository and
@@ -100,9 +101,14 @@ def parse_scrips(rows: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(out, columns=["scrip_cd", "symbol", "name", "group", "isin", "face_value", "mcap_cr", "status", "board"])
 
 
+def _session():
+    """BSE's services answer only a client that keeps none of their bot manager's cookies (bse_results.session)."""
+    from zen.data import bse_results
+    return bse_results.session()
+
+
 def fetch_bhavcopy(d: date, session=None) -> pd.DataFrame:
-    import requests
-    s = session or requests.Session()
+    s = session or _session()
     url, headers = routed(BHAV.format(d=d))
     r = s.get(url, headers=headers, timeout=60)
     r.raise_for_status()
@@ -112,8 +118,7 @@ def fetch_bhavcopy(d: date, session=None) -> pd.DataFrame:
 
 
 def fetch_scrips(session=None) -> pd.DataFrame:
-    import requests
-    s = session or requests.Session()
+    s = session or _session()
     url, headers = routed(SCRIPS)
     r = s.get(url, headers=headers, timeout=60)
     r.raise_for_status()
