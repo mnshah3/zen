@@ -1779,7 +1779,7 @@
 "face_value": 10.0,
 "isin": "INE875R01011",
 "listed": "2015-07-28",
-"series": "EQ"
+"series": "BE"
 },
 "BALKRISIND": {
 "face_value": 2.0,
@@ -6495,7 +6495,7 @@
 "face_value": 10.0,
 "isin": "INE0MRE01011",
 "listed": "2026-12-02",
-"series": "EQ"
+"series": "BE"
 },
 "INFOBEAN": {
 "face_value": 10.0,
