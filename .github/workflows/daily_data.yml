@@ -118,6 +118,14 @@ jobs:
         timeout-minutes: 15
         run: python -m jobs.update_sme --days 7
 
+      # Official monthly industry statistics (zen/data/official_industry.py): IIP and CPI from MoSPI's API, the
+      # eight core industries from the Office of the Economic Adviser, each month with the day it became public and
+      # every later revision as its own row. Research data, read by no strategy. About a minute. Never fatal.
+      - name: official industry statistics
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python -m jobs.update_official_industry
+
       - name: commit new data
         run: |
           git config user.name  "zen-bot"
@@ -134,6 +142,7 @@ jobs:
           [ ! -d data/rpt ] || git add data/rpt
           [ ! -d data/brsr ] || git add data/brsr
           [ ! -d data/sme ] || git add data/sme
+          [ ! -d data/industry ] || git add data/industry
           [ ! -d data/bse_announcements ] || git add data/bse_announcements
           [ ! -f data/reference/bse_scrips.parquet ] || git add data/reference/bse_scrips.parquet
           git add data/reference/industry_nse.parquet
