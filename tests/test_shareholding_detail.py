@@ -163,7 +163,7 @@ def test_the_job_reads_the_newest_filings_first_so_dead_old_ones_cannot_block_th
     from jobs import update_shareholding_detail as job
     asked = []
 
-    def fetch(batch, pause=None):
+    def fetch(batch, pause=None, holders=None):
         asked.extend(batch["record_id"])
         return pd.DataFrame(columns=detail.COLUMNS), 0
 
@@ -185,7 +185,7 @@ def test_a_run_keeps_its_rows_and_they_merge_again_without_loss_or_doubling(tmp_
     out = tmp_path / "detail"
     real_write = detail.write
 
-    def fetch(batch, pause=None):
+    def fetch(batch, pause=None, holders=None):
         rows = pd.DataFrame([{c: None for c in detail.COLUMNS} for _ in range(len(batch))])
         rows["record_id"] = list(batch["record_id"])
         rows["period_end"] = pd.Timestamp("2025-03-31")
@@ -278,7 +278,7 @@ def test_the_daily_run_reads_only_filings_never_read(tmp_path, monkeypatch):
     asked = []
     monkeypatch.setattr(detail, "documents", lambda: _filings(3))             # R0 .. R2
     monkeypatch.setattr(detail, "stored_ids", lambda complete=True: {"R2"} if complete else {"R1", "R2"})
-    monkeypatch.setattr(detail, "fetch", lambda batch, pause=None: (asked.extend(batch["record_id"]),
+    monkeypatch.setattr(detail, "fetch", lambda batch, pause=None, holders=None: (asked.extend(batch["record_id"]),
                                                                      (pd.DataFrame(columns=detail.COLUMNS), 0))[1])
     monkeypatch.setattr(detail, "write", lambda rows: [])
     job.main(["--no-archive", "--new-only"])

@@ -7,6 +7,11 @@
     python -m jobs.update_shareholding_detail --new-only    # skip filings read before a field was added
     python -m jobs.update_shareholding_detail --rows-out F  # also keep this run's rows in F (parquet)
     python -m jobs.update_shareholding_detail --merge-rows F  # only merge the rows in F into data/
+    python -m jobs.update_shareholding_detail --holders-only --since 2026-03-31 --limit 2000
+                                                            # only the named holders (zen.data.shp_holders) of filings
+                                                            # read before they were kept, periods from --since on
+
+Each filing read also keeps its named holder lines in data/shp_holders (3 Dec 2026), from the same download.
 
 A run's rows are merged into the yearly files, one row a filing (write() keeps the last), so
 writing the same rows again on top of newer files loses and doubles nothing. The backfill
@@ -28,6 +33,7 @@ import logging
 import pandas as pd
 
 from zen.data import shareholding_detail as detail
+from zen.data import shp_holders
 
 BATCH = 250
 
@@ -43,6 +49,9 @@ def main(argv=None) -> int:
                         "re-reading is for the backfill workflow, so the two never write the same files)")
     p.add_argument("--rows-out", help="also keep every row this run reads in this parquet file")
     p.add_argument("--merge-rows", help="merge the rows in this parquet file into data/ and do nothing else")
+    p.add_argument("--holders-only", action="store_true",
+                   help="read only the named holders of filings whose holders are not kept yet (writes data/shp_holders only)")
+    p.add_argument("--since", help="with --holders-only: periods ending on or after this date (YYYY-MM-DD)")
     a = p.parse_args(argv)
 
     if a.merge_rows:
@@ -52,6 +61,8 @@ def main(argv=None) -> int:
         return 0
 
     docs = detail.documents()
+    if a.holders_only:
+        return _holders_only(docs, a)
     waiting = docs[~docs["record_id"].astype(str).isin(detail.stored_ids(complete=not a.new_only))]
     # Newest first, always: old filings NSE no longer serves stay unread, and read first they
     # would end each run (fetch stops after a run of failures) before the new ones were reached.
@@ -62,8 +73,10 @@ def main(argv=None) -> int:
     kept = []
     for at in range(0, len(todo), BATCH):
         batch = todo.iloc[at:at + BATCH]
-        rows, missed = detail.fetch(batch, pause=a.pause)
+        named: list = []
+        rows, missed = detail.fetch(batch, pause=a.pause, holders=named)
         detail.write(rows)
+        shp_holders.write(named)
         if a.rows_out and len(rows):
             kept.append(rows)
             pd.concat(kept, ignore_index=True).to_parquet(a.rows_out, index=False)   # whole file each batch
@@ -79,12 +92,45 @@ def main(argv=None) -> int:
         con = store.connect()
         try:
             n = detail.rebuild(con)
+            shp_holders.rebuild(con)
         finally:
             con.close()
     left = len(waiting) - read
     print(f"shareholding detail: {len(todo):,} documents to read, {read:,} read ({split:,} with the split), "
           f"{failed:,} not fetched" + (f" | table {n:,} rows" if n is not None else ""))
     print(f"remaining={left}")
+    return 1 if len(todo) and read == 0 else 0
+
+
+def _holders_only(docs: pd.DataFrame, a) -> int:
+    """The named holders of filings read before they were kept: newest first, in batches, each written before the next."""
+    waiting = docs[~docs["record_id"].astype(str).isin(shp_holders.stored_ids())]
+    if a.since:
+        waiting = waiting[pd.to_datetime(waiting["period_end"]) >= pd.Timestamp(a.since)]
+    todo = waiting.iloc[::-1]
+    if a.limit:
+        todo = todo.head(a.limit)
+    read = failed = lines = 0
+    for at in range(0, len(todo), BATCH):
+        batch = todo.iloc[at:at + BATCH]
+        named: list = []
+        rows, missed = detail.fetch(batch, pause=a.pause, holders=named)
+        shp_holders.write(named)
+        read += len(rows)
+        failed += missed
+        lines += sum(1 for r in named if r.get("line") is not None)
+        logging.info("holders: %d of %d documents done", min(at + BATCH, len(todo)), len(todo))
+        if len(rows) + missed < len(batch):       # fetch gave up: NSE is refusing
+            break
+    if not a.no_archive:
+        from zen.data import store
+        con = store.connect()
+        try:
+            shp_holders.rebuild(con)
+        finally:
+            con.close()
+    print(f"holders: {len(todo):,} documents to read, {read:,} read, {lines:,} holder lines, {failed:,} not fetched")
+    print(f"remaining={len(waiting) - read}")
     return 1 if len(todo) and read == 0 else 0
 
 
