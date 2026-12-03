@@ -4619,6 +4619,12 @@
 "listed": "2021-11-24",
 "series": "EQ"
 },
+"FOODLINK": {
+"face_value": 2.0,
+"isin": "INE0PJD01021",
+"listed": "2026-12-03",
+"series": "EQ"
+},
 "FOODSIN": {
 "face_value": 1.0,
 "isin": "INE976E01023",
@@ -5553,7 +5559,7 @@
 "face_value": 1.0,
 "isin": "INE626Z01029",
 "listed": "2022-04-12",
-"series": "EQ"
+"series": "BE"
 },
 "HARIOMPIPE": {
 "face_value": 10.0,
@@ -6999,7 +7005,7 @@
 "face_value": 10.0,
 "isin": "INE2OD001016",
 "listed": "2026-11-18",
-"series": "BE"
+"series": "EQ"
 },
 "JKTYRE": {
 "face_value": 2.0,
@@ -14109,7 +14115,7 @@
 "face_value": 10.0,
 "isin": "INE390D01011",
 "listed": "2026-08-17",
-"series": "EQ"
+"series": "BE"
 },
 "TERASOFT": {
 "face_value": 10.0,
