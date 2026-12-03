@@ -233,6 +233,15 @@ def _breadth_vs_headlines(insights: dict, market: dict) -> str | None:
         return None
 
     gap = div["gap"]
+    if div.get("basis", "50 most traded") == "Nifty 50":
+        if gap > 0:
+            return (f"The biggest names carried the session. The Nifty 50 moved "
+                    f"{div['large_cap_proxy']:+.2f}% against {div['median_stock']:+.2f}% for the "
+                    f"median stock, a gap of {abs(gap):.1f} percentage points, so most stocks did "
+                    f"worse than the index suggests.")
+        return (f"The broader market did better than the index. The median stock moved "
+                f"{div['median_stock']:+.2f}% against {div['large_cap_proxy']:+.2f}% for the Nifty 50, "
+                f"a gap of {abs(gap):.1f} percentage points. Participation was wide.")
     if gap > 0:
         return (f"The biggest names carried the session. The fifty most traded stocks "
                 f"returned {div['large_cap_proxy']:+.2f}% weighted by turnover, against "

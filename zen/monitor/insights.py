@@ -52,10 +52,16 @@ PREV_ADJ = "p.prev_close * coalesce(ca.f, 1)"
 
 
 def breadth_divergence(con, asof: date) -> dict | None:
-    """Did the market's biggest names move with or against everything else?
+    """Did the index move with or against everything else?
 
     A cap-weighted index can rise while most stocks fall. When the two
     disagree, the disagreement is usually the story.
+
+    The index is the Nifty 50's own move that session, from NSE (the `indices`
+    table). Until 2 Dec 2026 this stood in the 50 most traded shares weighted by
+    turnover, which picks out the day's big movers and ran far from the index
+    (27 Nov 2026: +1.77% against a Nifty 50 down 1.07%). That proxy is kept only
+    for a session the index did not print.
     """
     df = con.execute(
         f"""
@@ -69,21 +75,26 @@ def breadth_divergence(con, asof: date) -> dict | None:
         return None
 
     df["ret"] = df["close"] / df["prev_close"] - 1
-    # Turnover-weighted stands in for cap-weighted until we have share counts.
-    heavy = df.nlargest(50, "turnover")
-    big_move = float((heavy["ret"] * heavy["turnover"]).sum() / heavy["turnover"].sum())
     median = float(df["ret"].median())
+    row = con.execute("SELECT pct_change FROM indices WHERE index_name = 'Nifty 50' AND date = ?",
+                      [asof]).fetchone()
+    if row and row[0] is not None:
+        big_move, basis = float(row[0]) / 100, "Nifty 50"
+    else:
+        heavy = df.nlargest(50, "turnover")
+        big_move = float((heavy["ret"] * heavy["turnover"]).sum() / heavy["turnover"].sum())
+        basis = "50 most traded"
 
     gap = (big_move - median) * 100
     return {
         "large_cap_proxy": round(big_move * 100, 2),
+        "basis": basis,
         "median_stock": round(median * 100, 2),
         "gap": round(gap, 2),
         "diverging": abs(gap) > 0.5,
-        "direction": ("heavyweights held up while the broader market fell"
-                      if gap > 0.5 else
-                      "the broader market outperformed the heavyweights"
-                      if gap < -0.5 else "index and breadth agreed"),
+        "direction": ("the index did better than the median stock" if gap > 0.5 else
+                      "the median stock did better than the index" if gap < -0.5 else
+                      "index and breadth agreed"),
     }
 
 

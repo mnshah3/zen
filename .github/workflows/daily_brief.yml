@@ -36,6 +36,16 @@ jobs:
           cache-dependency-path: requirements-lock.txt
       - run: pip install -r requirements-lock.txt
         if: steps.sent.outputs.done != 'true'
+      # The session's FII/DII flows and the day's F&O ban list, before the archive is rebuilt, so
+      # the brief's data for the dashboard carries them (until 2 Dec 2026 they were fetched after
+      # the email and always a session late). Two small NSE requests; never fatal.
+      - name: flows and the F&O ban for the brief
+        if: steps.sent.outputs.done != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          python -m jobs.update_market_daily --only flows || true
+          python -m jobs.update_market_daily --only fo_ban || true
       - run: python -m jobs.rebuild_db
         if: steps.sent.outputs.done != 'true'
 

@@ -23,7 +23,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from zen.data import announcements, freshness, store
-from zen.monitor import backdrop, bridge, explain, extract, insights, market, news
+from zen.monitor import backdrop, bridge, edition, explain, extract, insights, market, news
 from zen.notify import charts, mailer, render
 
 log = logging.getLogger(__name__)
@@ -39,7 +39,16 @@ IRRELEVANT = re.compile(
     "|is (?:trivial|not relevant|irrelevant)"
     "|does not (?:affect|matter|impact)"
     "|does not (?:directly )?reach India"
-    "|little (?:direct )?(?:impact|bearing|relevance)",
+    "|little (?:direct )?(?:impact|bearing|relevance)"
+    # Widened 2 Dec 2026. In the 40 editions to then, 46 short explanations
+    # dismissed their own story in words the pattern missed ("has no direct
+    # financial impact on listed Indian equities", "no material transmission
+    # mechanism", "negligible bearing"); each was read and all 46 were
+    # dismissals. Up to four qualifiers may sit between "no" and the noun.
+    r"|no (?:[\w-]+,? (?:or |and )?){0,4}(?:impact|bearing|relevance|effect|implication|transmission|mechanism|catalyst)"
+    "|negligible (?:direct )?(?:impact|bearing|relevance|influence|transmission)"
+    "|no material fundamental"
+    "|without (?:presenting )?(?:a single |any )?material",
     re.I)
 
 EMPLOYEE_SCHEME = re.compile(
@@ -148,6 +157,7 @@ def main() -> int:
                  if (t := explanations.get(keyed[a.key])) and len(t) < 320
                  and IRRELEVANT.search(t)}
 
+    set_aside = [(a, explanations.get(keyed[a.key])) for a in ordered if a.key in dismissed]
     if dismissed:
         sections = {name: kept for name, arts in sections.items()
                     if (kept := [a for a in arts if a.key not in dismissed])}
@@ -219,7 +229,19 @@ def main() -> int:
     # Kept for the dashboard's Brief page (zen-portfolios reads state/briefs). Written
     # before sending, so a mail failure still leaves the day's brief on record.
     try:
-        save_brief(subject, html, sections, bd, summary, derived, datetime.now())
+        data = None
+        try:                                            # the figures for the Brief page (zen/monitor/edition.py)
+            con2 = store.connect()
+            try:
+                session = (summary or {}).get("session")
+                data = edition.build(con2, session, datetime.now().date(), summary, derived, sections,
+                                     explanations, dismissed=set_aside, read=bridge_text, filings=filings,
+                                     overnight=global_items) if session else None
+            finally:
+                con2.close()
+        except Exception as e:                          # never stops the brief
+            log.warning("the brief's data for the dashboard failed (%s: %s)", type(e).__name__, e)
+        save_brief(subject, html, sections, bd, summary, derived, datetime.now(), data=data)
     except Exception as e:
         log.warning("could not save the brief for the dashboard (%s)", e)
 
@@ -230,7 +252,7 @@ BRIEFS = Path("state/briefs")
 
 
 def save_brief(subject: str, html: str, sections: dict, bd: dict | None, summary: dict,
-               derived: dict | None, when: datetime, folder: Path = BRIEFS) -> Path:
+               derived: dict | None, when: datetime, folder: Path = BRIEFS, data: dict | None = None) -> Path:
     """state/briefs/<date>.json: the email exactly as sent, with the few fields the dashboard
     lists it by. One file per calendar day; a re-run on the same day replaces it."""
     import json
@@ -247,6 +269,7 @@ def save_brief(subject: str, html: str, sections: dict, bd: dict | None, summary
         "decliners": b.get("decliners"),
         "generated_at": when.strftime("%Y-%m-%dT%H:%M:%S"),
         "html": html,
+        "data": data,
     }
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{rec['date']}.json"

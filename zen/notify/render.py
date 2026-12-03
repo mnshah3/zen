@@ -282,11 +282,14 @@ def _data_section(market: dict, insights: dict, charts: dict) -> str:
 
     div = insights.get("divergence")
     if div and div.get("diverging"):
+        idx = div.get("basis", "50 most traded") == "Nifty 50"
         body += viz.gauge(
-            "50 most traded", _pct(div["large_cap_proxy"]),
+            "Nifty 50" if idx else "50 most traded", _pct(div["large_cap_proxy"]),
             "Median stock", _pct(div["median_stock"]),
-            caption=f'{div["direction"]}. The 50 most traded stocks are weighted by turnover. '
-                    f'A gap this wide means the biggest names are not describing what most stocks did.')
+            caption=(f'{div["direction"][:1].upper()}{div["direction"][1:]}. '
+                     + ('A gap this wide means the index is not describing what most stocks did.' if idx else
+                        'The 50 most traded stocks are weighted by turnover. '
+                        'A gap this wide means the biggest names are not describing what most stocks did.')))
 
     ext = insights.get("extremes") or {}
     if ext:

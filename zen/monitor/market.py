@@ -17,6 +17,7 @@ from datetime import date
 import pandas as pd
 
 from zen.data import store
+from zen.monitor.insights import ADJ_JOIN, PREV_ADJ
 
 log = logging.getLogger(__name__)
 
@@ -28,11 +29,14 @@ def latest_session(con) -> date | None:
 
 def breadth(con, d: date) -> dict:
     """Advance/decline and participation for one session."""
+    # The previous close adjusted for a split or bonus that went ex this session
+    # (insights.ADJ_JOIN): until 3 Dec 2026 the raw one counted Tech Mahindra,
+    # ex-bonus 1:1 on 30 Nov 2026, as down 47.6% when it rose 4.8%.
     df = con.execute(
-        """
-        SELECT symbol, close, prev_close, turnover, volume
-        FROM prices
-        WHERE date = ? AND isin_code LIKE 'INE%' AND prev_close > 0
+        f"""
+        SELECT p.symbol, p.close, {PREV_ADJ} AS prev_close, p.turnover, p.volume
+        FROM prices p {ADJ_JOIN}
+        WHERE p.date = ? AND p.isin_code LIKE 'INE%' AND p.prev_close > 0
         """,
         [d],
     ).df()
@@ -61,10 +65,10 @@ def breadth(con, d: date) -> dict:
 def tier_performance(con, d: date, tiers: int = 3) -> pd.DataFrame:
     """Median return by turnover tier -- a rough large/mid/small read."""
     df = con.execute(
-        """
-        SELECT symbol, close, prev_close, turnover
-        FROM prices
-        WHERE date = ? AND isin_code LIKE 'INE%' AND prev_close > 0 AND turnover > 0
+        f"""
+        SELECT p.symbol, p.close, {PREV_ADJ} AS prev_close, p.turnover
+        FROM prices p {ADJ_JOIN}
+        WHERE p.date = ? AND p.isin_code LIKE 'INE%' AND p.prev_close > 0 AND p.turnover > 0
         """,
         [d],
     ).df()
@@ -85,11 +89,11 @@ def tier_performance(con, d: date, tiers: int = 3) -> pd.DataFrame:
 def movers(con, d: date, n: int = 5, min_turnover_cr: float = 5.0) -> dict:
     """Biggest movers, filtered for liquidity so illiquid noise stays out."""
     df = con.execute(
-        """
-        SELECT symbol, close, prev_close, turnover
-        FROM prices
-        WHERE date = ? AND isin_code LIKE 'INE%' AND prev_close > 0
-          AND turnover >= ?
+        f"""
+        SELECT p.symbol, p.close, {PREV_ADJ} AS prev_close, p.turnover
+        FROM prices p {ADJ_JOIN}
+        WHERE p.date = ? AND p.isin_code LIKE 'INE%' AND p.prev_close > 0
+          AND p.turnover >= ?
         """,
         [d, min_turnover_cr * 1e7],
     ).df()
