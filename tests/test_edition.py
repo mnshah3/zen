@@ -104,17 +104,79 @@ def test_backfill_reads_the_email_back():
 
 def test_stories_keep_order_explanations_and_set_asides():
     from zen.monitor.news import Article
-    a = Article(title="Rates held", link="https://x", source="Reuters", trust=1.0,
-                published=datetime(2026, 12, 1, 18, 0), section="Macro", symbols=["HDFCBANK"], themes=[("Rates", 0.9, [])])
+    a = Article(title="Rates held", link="https://x.example/a", source="Reuters", trust=1.0,
+                published=datetime(2026, 12, 1, 18, 0), section="Macro", symbols=["HDFCBANK"], themes=[("Rates", 0.9, [])],
+                image="https://img.etimg.com/thumb/msid-1/photo.jpg")
     b = Article(title="Club news", link="https://y", source="BBC", trust=1.0, published=datetime(2026, 12, 1, 19, 0))
-    fil = pd.DataFrame({"symbol": ["TCS"], "category": ["orders"], "subject": ["Order win"], "an_dt": [pd.Timestamp("2026-12-01 16:05")]})
-    out = edition.plain(edition.stories({"Macro": [a]}, {1: "Lower for longer helps lenders."}, [(b, "no direct impact")],
-                                        "One.\n\nTwo.", fil, []))
-    assert out["news"] == [{"sec": "Macro", "title": "Rates held", "source": "Reuters", "at": "2026-12-01 18:00",
-                            "exp": "Lower for longer helps lenders.", "symbols": ["HDFCBANK"], "themes": ["Rates"]}]
+    c = Article(title="Plain link", link="http://z.example/b javascript:x", source="X", trust=1.0,
+                published=datetime(2026, 12, 1, 20, 0), image="http://img.example/p.jpg")
+    fil = pd.DataFrame({"symbol": ["TCS"], "category": ["orders"], "subject": ["Order win"], "an_dt": [pd.Timestamp("2026-12-01 16:05")],
+                        "url": ["https://nsearchives.nseindia.in/corporate/TCS_1.pdf"]})
+    sig = {"insiders": {"buys": [{"symbol": "ABC", "company": "Abc Limited", "who": "Promoters", "net_cr": 2.5, "n": 1, "last_dt": "x"}]},
+           "ratings": [{"symbol": "GLENMARK", "company": "Glenmark", "action": "upgrade", "agency": "CRISIL", "url": "https://n/1.pdf"}],
+           "fpi": {"total_cr": 1.0}}
+    out = edition.plain(edition.stories({"Macro": [a, c]}, {1: "Lower for longer helps lenders."}, [(b, "no direct impact")],
+                                        "One.\n\nTwo.", fil, [], sig))
+    assert out["news"][0] == {"sec": "Macro", "title": "Rates held", "source": "Reuters", "at": "2026-12-01 18:00",
+                              "exp": "Lower for longer helps lenders.", "symbols": ["HDFCBANK"], "themes": ["Rates"],
+                              "link": "https://x.example/a", "img": "https://img.etimg.com/thumb/msid-1/photo.jpg"}
+    assert out["news"][1]["link"] == "" and out["news"][1]["img"] == ""          # https only, no spaces
     assert out["dismissed"] == [{"title": "Club news", "source": "BBC", "exp": "no direct impact"}]
-    assert out["read"] == ["One.", "Two."] and out["filings"] == [["TCS", "Order win", "Order win", "2026-12-01 16:05"]]
-    assert "link" not in str(out) and "https" not in str(out)
+    assert out["read"] == ["One.", "Two."]
+    assert out["filings"] == [["TCS", "Order win", "Order win", "2026-12-01 16:05", "https://nsearchives.nseindia.in/corporate/TCS_1.pdf"]]
+    assert out["signals"] == {"insiders": {"buys": [{"symbol": "ABC", "company": "Abc Limited", "who": "Promoters", "net_cr": 2.5, "n": 1}],
+                                           "sells": []},
+                              "ratings": [{"symbol": "GLENMARK", "company": "Glenmark", "action": "upgrade", "agency": "CRISIL",
+                                           "url": "https://n/1.pdf"}]}
+
+
+def test_the_read_comes_as_plain_paragraphs_from_the_bridges_html():
+    h = ("<b>The Andhra Sugars Limited</b> rose 10.5% on 231 times its usual volume, with &ldquo;Govt clears&rdquo;."
+         "<br><br><b>Shalimar Paints Limited</b> rose 1.2%.<br /><br/>Money moved up the size curve.")
+    assert edition.paragraphs(h) == ["The Andhra Sugars Limited rose 10.5% on 231 times its usual volume, with “Govt clears”.",
+                                     "Shalimar Paints Limited rose 1.2%.", "Money moved up the size curve."]
+    assert edition.paragraphs(None) == [] and edition.paragraphs("A.\n\nB.") == ["A.", "B."]
+
+
+def test_filings_keep_every_material_one_and_the_latest_updates():
+    n = 70
+    f = pd.DataFrame({"symbol": [f"S{i}" for i in range(n)],
+                      "category": ["results" if i % 7 == 0 else "guidance" for i in range(n)],
+                      "subject": ["x"] * n, "an_dt": pd.date_range("2026-12-01 09:00", periods=n, freq="5min")})
+    kept = edition.filings_kept(f)
+    res = [k for k in kept if k[1] == "Results"]
+    assert len(res) == 10                                   # every result, the early ones too
+    assert len(kept) == edition.FILINGS_KEPT
+    assert [k[3] for k in kept] == sorted(k[3] for k in kept)
+    assert kept[-1][0] == "S69" and all(k[4] == "" for k in kept)   # the latest update; no address column, no link
+
+
+def test_feed_pictures_media_enclosure_or_img():
+    from zen.monitor.news import _image
+    assert _image({"media_content": [{"url": "https://www.livemint.com/lm-img/img/x.jpg", "medium": "image"}]}) == \
+        "https://www.livemint.com/lm-img/img/x.jpg"
+    assert _image({"media_content": [{"url": "https://www.livemint.com/static/logo/mint.png"}],
+                   "enclosures": [{"href": "https://img.etimg.com/thumb/msid-9/photo.jpg", "type": "image/jpeg"}]}) == \
+        "https://img.etimg.com/thumb/msid-9/photo.jpg"
+    assert _image({"enclosures": [{"href": "https://x/a.mp3", "type": "audio/mpeg"}],
+                   "summary": '<p><img class="a" src="https://bl-i.thgim.com/p.jpg" /></p>'}) == "https://bl-i.thgim.com/p.jpg"
+    assert _image({"media_thumbnail": [{"url": "http://plain/p.jpg"}]}) == ""
+    assert _image({}) == ""
+
+
+def test_feed_parse_carries_the_picture(monkeypatch):
+    import feedparser
+    from zen.monitor import news
+    xml = ("<?xml version='1.0'?><rss version='2.0' xmlns:media='http://search.yahoo.com/mrss/'><channel><title>t</title>"
+           "<item><title>Results beat estimates</title><link>https://economictimes.indiatimes.com/a.cms</link>"
+           "<pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate><description>d</description>"
+           "<media:content url='https://img.etimg.com/thumb/msid-1/photo.jpg' medium='image'/></item></channel></rss>")
+    monkeypatch.setattr(news, "FEEDS", {"ET Markets": ("https://x", 0.85)})
+    monkeypatch.setattr(news, "_parse_feed", lambda url: feedparser.parse(xml))
+    monkeypatch.setattr(news.marketaux, "collect", lambda hours=36: [])
+    monkeypatch.setattr(news, "_now", lambda: datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc))
+    arts = news.collect(24)
+    assert [a.image for a in arts] == ["https://img.etimg.com/thumb/msid-1/photo.jpg"]
 
 
 def test_movers_and_breadth_adjust_for_a_bonus():

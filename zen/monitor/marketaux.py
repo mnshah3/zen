@@ -156,6 +156,7 @@ class Story:
     summary: str = ""
     entities: list[Entity] = field(default_factory=list)
     theme: str = ""
+    image: str = ""
 
     @property
     def _indian(self) -> list:
@@ -228,6 +229,7 @@ def _parse(item: dict, theme: str = "") -> Story | None:
         summary=(item.get("description") or item.get("snippet") or "").strip(),
         entities=ents,
         theme=theme,
+        image=(item.get("image_url") or "").strip(),
     )
 
 

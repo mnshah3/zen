@@ -8,6 +8,7 @@ adding for summarising, not for deciding what matters.
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import logging
 import re
@@ -64,6 +65,9 @@ class Article:
     # and guessing a ticker from a headline is the error this replaces.
     symbols: list = field(default_factory=list)
     sentiment: float | None = None
+    # The picture the feed itself carries with the story (_image), https only; "" without one.
+    # Kept with the edition for the dashboard's Brief page, which shows it on the owner's site only.
+    image: str = ""
 
     @property
     def key(self) -> str:
@@ -73,6 +77,32 @@ class Article:
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+_IMG = re.compile(r"""<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)""", re.I)
+
+
+def _image(e) -> str:
+    """The picture a feed entry carries: media:content (an image), media:thumbnail, an image
+    enclosure, or the first <img> in its summary or content, in that order. An https address only;
+    Mint's generic section pictures (/logo/ in the path) count as none. "" without one."""
+    tried = []
+    for m in e.get("media_content") or []:
+        medium, typ = str(m.get("medium") or "").lower(), str(m.get("type") or "").lower()
+        if medium in ("", "image") and (not typ or typ.startswith("image/")):
+            tried.append(m.get("url"))
+    tried += [m.get("url") for m in e.get("media_thumbnail") or []]
+    for enc in e.get("enclosures") or []:
+        typ = str(enc.get("type") or "").lower()
+        if not typ or typ.startswith("image/"):
+            tried.append(enc.get("href") or enc.get("url"))
+    for blob in [e.get("summary") or ""] + [c.get("value") or "" for c in e.get("content") or []]:
+        tried += [html.unescape(m.group(1)) for m in _IMG.finditer(blob)]
+    for u in tried:
+        u = str(u or "").strip()
+        if u.lower().startswith("https://") and "/logo/" not in u.lower() and len(u) <= 500 and not re.search(r"\s", u):
+            return u
+    return ""
 
 
 def collect(lookback_hours: int = 24) -> list[Article]:
@@ -107,6 +137,7 @@ def collect(lookback_hours: int = 24) -> list[Article]:
                 trust=trust,
                 published=pub,
                 summary=re.sub(r"<[^>]+>", "", e.get("summary", ""))[:400].strip(),
+                image=_image(e),
             ))
             kept += 1
         log.info("%-22s %3d entries, %2d fresh", source, len(parsed.entries), kept)
@@ -129,6 +160,7 @@ def collect(lookback_hours: int = 24) -> list[Article]:
             summary=st.summary[:400],
             symbols=st.indian_symbols,
             sentiment=st.sentiment,
+            image=st.image if st.image.lower().startswith("https://") else "",
         ))
     return out
 
@@ -146,6 +178,8 @@ def deduplicate(articles: list[Article], threshold: float = 0.72) -> list[Articl
                 g.corroboration += 1
                 if a.source != g.source and a.source not in g.also:
                     g.also.append(a.source)
+                if not g.image and a.image:          # the same story's picture from another outlet
+                    g.image = a.image
                 break
         else:
             groups.append(a)

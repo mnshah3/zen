@@ -10,14 +10,19 @@ email itself is unchanged. Two halves:
   day the brief goes out.
 - stories(): what the email was built from that is not in the archive: the read, the stories
   with their explanations (and the ones the explainer itself called irrelevant, set aside), the
-  filings and the overnight figures.
+  filings and the overnight figures; and the insider trades and rating actions the email's
+  owner-only section shows (zen.notify.signals).
 
-No model is asked anything here, and no link leaves the site: stories keep their source's name,
-not its address. Schema 1.
+No model is asked anything here. A story keeps its https link and the picture its own feed carried
+(news.py _image), as the email links it; the dashboard shows pictures on the owner's site only.
+Fields added after the first editions (a story's link and img, a filing's address, signals) are
+optional: the page reads editions without them. Schema 1.
 """
 from __future__ import annotations
 
+import html
 import math
+import re
 from datetime import date, datetime, timedelta
 
 import pandas as pd
@@ -33,6 +38,8 @@ DEALS_TOP = 8
 # the spread of the day's returns, in percent: (-inf, -10), [-10, -5), ... [-0.5, 0), exactly 0,
 # (0, 0.5), [0.5, 1), ... [10, inf)
 EDGES = [-10, -5, -3, -2, -1, -0.5, 0, 0.5, 1, 2, 3, 5, 10]
+FILINGS_KEPT = 40               # the session's latest filings of every kind
+FILINGS_MATERIAL = 100          # and every one that is not an investor update, up to this many
 FILING_LABELS = {"exchange_query": "Exchange query", "results": "Results", "guidance": "Investor update",
                  "expansion": "Expansion", "contraction": "Disruption", "orders": "Order win", "mna": "M&A",
                  "capital": "Fund raising", "ratings": "Rating action", "regulatory": "Legal or regulatory",
@@ -224,8 +231,44 @@ def market(con, session: date, day: date, summary: dict, derived: dict, *, filin
     }
 
 
+def _https(u) -> str:
+    u = str(u or "").strip()
+    return u if u.lower().startswith("https://") and len(u) <= 600 and not re.search(r"\s", u) else ""
+
+
+def paragraphs(read: str | None) -> list[str]:
+    """The read as plain paragraphs: the bridge writes HTML (bold names, entities, <br><br> between
+    paragraphs, bridge.build), and plain text with blank lines between paragraphs is read the same way."""
+    parts = re.split(r"<br\s*/?>\s*<br\s*/?>|</p>\s*<p[^>]*>|\n\s*\n", read or "")
+    return [t for t in (re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", p))).strip() for p in parts) if t]
+
+
+def filings_kept(filings: pd.DataFrame | None) -> list[list]:
+    """The session's filings, oldest first: [symbol, label, subject, time, address]. Every filing that
+    is not an investor update (results, ratings, orders and the rest) up to FILINGS_MATERIAL, and the
+    latest of the rest up to FILINGS_KEPT in all; the address is the filing's https link or ""."""
+    if filings is None or not len(filings):
+        return []
+    f = filings.sort_values("an_dt")
+    upd = f["category"] == "guidance"
+    keep = f[~upd].tail(FILINGS_MATERIAL)
+    keep = pd.concat([keep, f[upd].tail(max(0, FILINGS_KEPT - len(keep)))]).sort_values("an_dt", kind="stable")
+    return [[r.symbol, FILING_LABELS.get(r.category, str(r.category)), str(r.subject or "")[:160], r.an_dt,
+             _https(getattr(r, "url", ""))] for r in keep.itertuples()]
+
+
+def signals_kept(sig: dict | None) -> dict:
+    """The email's insider trades and rating actions (zen.notify.signals.collect), as shown there."""
+    sig = sig or {}
+    ins = sig.get("insiders") or {}
+    pick = ("symbol", "company", "who", "net_cr", "n")
+    return {"insiders": {k: [{c: x.get(c) for c in pick} for x in ins.get(k) or []] for k in ("buys", "sells")},
+            "ratings": [{"symbol": r.get("symbol"), "company": r.get("company"), "action": r.get("action"),
+                         "agency": r.get("agency"), "url": _https(r.get("url"))} for r in (sig.get("ratings") or [])[:8]]}
+
+
 def stories(sections: dict, explanations: dict, dismissed: list | None = None, read: str | None = None,
-            filings: pd.DataFrame | None = None, overnight: list | None = None) -> dict:
+            filings: pd.DataFrame | None = None, overnight: list | None = None, signals: dict | None = None) -> dict:
     """The email's other half. sections: {name: [Article]} as shown, in order; explanations keyed
     by position in that order (as render.daily_brief takes them); dismissed: [(Article, text)] the
     explainer itself called irrelevant."""
@@ -235,16 +278,14 @@ def stories(sections: dict, explanations: dict, dismissed: list | None = None, r
             i += 1
             news.append({"sec": name, "title": a.title, "source": a.source, "at": a.published,
                          "exp": explanations.get(i) or "", "symbols": list(a.symbols or [])[:4],
-                         "themes": [t[0] for t in (a.themes or [])][:3]})
-    fil = []
-    if filings is not None and len(filings):
-        for r in filings.sort_values("an_dt").itertuples():
-            fil.append([r.symbol, FILING_LABELS.get(r.category, str(r.category)), str(r.subject or "")[:160], r.an_dt])
-    return {"read": [p.strip() for p in (read or "").split("\n\n") if p.strip()],
+                         "themes": [t[0] for t in (a.themes or [])][:3],
+                         "link": _https(a.link), "img": _https(getattr(a, "image", ""))})
+    return {"read": paragraphs(read),
             "news": news,
             "dismissed": [{"title": a.title, "source": a.source, "exp": t} for a, t in (dismissed or [])],
-            "filings": fil[-40:],
-            "overnight": overnight or []}
+            "filings": filings_kept(filings),
+            "overnight": overnight or [],
+            "signals": signals_kept(signals)}
 
 
 def news_symbols(sections: dict) -> dict[str, str]:
@@ -258,8 +299,8 @@ def news_symbols(sections: dict) -> dict[str, str]:
 
 
 def build(con, session: date, day: date, summary: dict, derived: dict, sections: dict, explanations: dict, *,
-          dismissed=None, read=None, filings=None, overnight=None, replay_range: str = "5d") -> dict:
+          dismissed=None, read=None, filings=None, overnight=None, signals=None, replay_range: str = "5d") -> dict:
     return plain({"schema": SCHEMA, "session": session, "day": day,
                   **market(con, session, day, summary, derived, filings=filings,
                            news_syms=news_symbols(sections), replay_range=replay_range),
-                  **stories(sections, explanations, dismissed, read, filings, overnight)})
+                  **stories(sections, explanations, dismissed, read, filings, overnight, signals)})

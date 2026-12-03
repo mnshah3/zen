@@ -236,7 +236,7 @@ def main() -> int:
                 session = (summary or {}).get("session")
                 data = edition.build(con2, session, datetime.now().date(), summary, derived, sections,
                                      explanations, dismissed=set_aside, read=bridge_text, filings=filings,
-                                     overnight=global_items) if session else None
+                                     overnight=global_items, signals=sig) if session else None
             finally:
                 con2.close()
         except Exception as e:                          # never stops the brief
