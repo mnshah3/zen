@@ -10,6 +10,7 @@
     python -m jobs.update_shareholding_detail --holders-only --since 2026-03-31 --limit 2000
                                                             # only the named holders (zen.data.shp_holders) of filings
                                                             # read before they were kept, periods from --since on
+    python -m jobs.update_shareholding_detail --merge-holders F  # only merge the holder rows in F into data/shp_holders
 
 Each filing read also keeps its named holder lines in data/shp_holders (3 Dec 2026), from the same download.
 
@@ -52,7 +53,14 @@ def main(argv=None) -> int:
     p.add_argument("--holders-only", action="store_true",
                    help="read only the named holders of filings whose holders are not kept yet (writes data/shp_holders only)")
     p.add_argument("--since", help="with --holders-only: periods ending on or after this date (YYYY-MM-DD)")
+    p.add_argument("--merge-holders", help="merge the holder rows in this parquet file into data/shp_holders and do nothing else")
     a = p.parse_args(argv)
+
+    if a.merge_holders:
+        rows = pd.read_parquet(a.merge_holders)
+        shp_holders.write(rows)
+        print(f"holders: merged {len(rows):,} rows from {a.merge_holders}")
+        return 0
 
     if a.merge_rows:
         rows = pd.read_parquet(a.merge_rows)
@@ -111,11 +119,15 @@ def _holders_only(docs: pd.DataFrame, a) -> int:
     if a.limit:
         todo = todo.head(a.limit)
     read = failed = lines = 0
+    kept = []
     for at in range(0, len(todo), BATCH):
         batch = todo.iloc[at:at + BATCH]
         named: list = []
         rows, missed = detail.fetch(batch, pause=a.pause, holders=named)
         shp_holders.write(named)
+        if a.rows_out and named:                  # with --rows-out, this run's holder rows, for --merge-holders
+            kept.append(pd.DataFrame(named, columns=shp_holders.COLUMNS))
+            pd.concat(kept, ignore_index=True).to_parquet(a.rows_out, index=False)
         read += len(rows)
         failed += missed
         lines += sum(1 for r in named if r.get("line") is not None)

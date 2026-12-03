@@ -160,3 +160,22 @@ def test_the_fetch_keeps_the_holders_from_the_same_download(monkeypatch):
     assert {r["name_raw"] for r in named} >= {"Tata Sons Pvt. Ltd.", "Arpit Khandelwal"}
     plain, _ = detail.fetch(todo, session=object(), pause=0)            # without the list: the same rows as before
     assert plain.equals(rows)
+
+
+def test_a_holders_only_run_keeps_its_rows_and_they_merge_again(tmp_path, monkeypatch):
+    from jobs import update_shareholding_detail as job
+    docs = pd.DataFrame([{"record_id": f"R{i}", "symbol": "TITAN", "period_end": "2026-09-30",
+                          "broadcast_dt": "2026-10-15 18:00:00", "xbrl_url": f"https://x/{i}.xml"} for i in range(3)])
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(detail, "documents", lambda: docs)
+    monkeypatch.setattr(detail, "_download", lambda s, url: CURRENT)
+    assert job.main(["--holders-only", "--no-archive", "--since", "2026-01-01", "--pause", "0",
+                     "--rows-out", str(tmp_path / "kept.parquet")]) == 0
+    first = pd.read_parquet(tmp_path / "data/shp_holders/2026.parquet")
+    assert set(first["record_id"]) == {"R0", "R1", "R2"} and len(first) == 3 * len(H.parse(CURRENT))
+    (tmp_path / "data/shp_holders/2026.parquet").unlink()                 # as after a reset to GitHub's copy
+    assert job.main(["--merge-holders", str(tmp_path / "kept.parquet")]) == 0
+    again = pd.read_parquet(tmp_path / "data/shp_holders/2026.parquet")
+    assert len(again) == len(first)
+    assert job.main(["--merge-holders", str(tmp_path / "kept.parquet")]) == 0   # twice: nothing doubles
+    assert len(pd.read_parquet(tmp_path / "data/shp_holders/2026.parquet")) == len(first)
