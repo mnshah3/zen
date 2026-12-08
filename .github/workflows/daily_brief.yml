@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Today's brief is committed only after its email went out, so a scheduled run that finds it
-      # on main has nothing to do. A manual run always builds and sends.
+      # Today's brief is committed once built, whether or not its email went out, so a scheduled run
+      # that finds it on main has nothing to do. A manual run always builds and sends.
       - name: already sent today?
         id: sent
         run: |
@@ -49,8 +49,15 @@ jobs:
       - run: python -m jobs.rebuild_db
         if: steps.sent.outputs.done != 'true'
 
+      # A failed send does not stop the run here: the brief is written before it is sent
+      # (jobs/daily_brief.py), and until 8 Dec 2026 a mail failure skipped the commit below, so
+      # the day's brief was lost with the runner and every later slot rebuilt it, spending the
+      # day's Marketaux and Gemini requests again (4-8 Dec: the mail login stopped working).
+      # The last step turns the run red if the email did not go out.
       - name: build and send
+        id: brief
         if: steps.sent.outputs.done != 'true'
+        continue-on-error: true
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -97,3 +104,9 @@ jobs:
       - name: data health
         if: steps.sent.outputs.done != 'true'
         run: python -m jobs.data_health
+
+      - name: the email went out
+        if: steps.sent.outputs.done != 'true' && steps.brief.outcome == 'failure'
+        run: |
+          echo "::error::the brief was built and kept, but 'build and send' failed: see its log (a mail login or a build error)"
+          exit 1
