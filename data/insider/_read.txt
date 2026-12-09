@@ -1509,3 +1509,7 @@ https://nsearchives.nseindia.in/corporate/xbrl/IT_19896_WebXMLFile_20261203_1332
 https://nsearchives.nseindia.in/corporate/xbrl/IT_5165_WebXMLFile_20261203_122225129.xml
 https://nsearchives.nseindia.in/corporate/xbrl/IT_5294_WebXMLFile_20261203_114840401.xml
 https://nsearchives.nseindia.in/corporate/xbrl/IT_1938_WebXMLFile_20261203_111114081.xml
+https://nsearchives.nseindia.in/corporate/xbrl/IT_24193_WebXMLFile_20261208_224452751.xml
+https://nsearchives.nseindia.in/corporate/xbrl/IT_13614_WebXMLFile_20261208_221332117.xml
+https://nsearchives.nseindia.in/corporate/xbrl/IT_19976_WebXMLFile_20261208_195518894.xml
+https://nsearchives.nseindia.in/corporate/xbrl/IT_14891_WebXMLFile_20261208_174314163.xml

@@ -2361,7 +2361,7 @@
 "face_value": 10.0,
 "isin": "INE489D01011",
 "listed": "2026-04-20",
-"series": "EQ"
+"series": "BE"
 },
 "BODALCHEM": {
 "face_value": 2.0,
@@ -9131,6 +9131,12 @@
 "listed": "2026-10-01",
 "series": "EQ"
 },
+"MONOMARK": {
+"face_value": 10.0,
+"isin": "INE1WHW01011",
+"listed": "2026-12-09",
+"series": "BE"
+},
 "MONTECARLO": {
 "face_value": 10.0,
 "isin": "INE950M01013",
@@ -13756,6 +13762,12 @@
 "isin": "INE542F01020",
 "listed": "2025-01-20",
 "series": "BE"
+},
+"SWARA": {
+"face_value": 2.0,
+"isin": "INE1CDT01026",
+"listed": "2026-12-09",
+"series": "EQ"
 },
 "SWARAJ": {
 "face_value": 10.0,
