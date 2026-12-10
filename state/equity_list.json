@@ -57,7 +57,7 @@
 "face_value": 10.0,
 "isin": "INE619I01012",
 "listed": "2010-12-23",
-"series": "EQ"
+"series": "BE"
 },
 "AAATECH": {
 "face_value": 10.0,
@@ -1077,7 +1077,7 @@
 "face_value": 1.0,
 "isin": "INE416A01051",
 "listed": "2024-04-01",
-"series": "EQ"
+"series": "BE"
 },
 "ARCHIDPLY": {
 "face_value": 10.0,
@@ -3213,7 +3213,7 @@
 "face_value": 10.0,
 "isin": "INE203Y01012",
 "listed": "2020-07-08",
-"series": "EQ"
+"series": "BE"
 },
 "CRISIL": {
 "face_value": 1.0,
@@ -3813,7 +3813,7 @@
 "face_value": 10.0,
 "isin": "INE0JHH01011",
 "listed": "2026-09-11",
-"series": "EQ"
+"series": "BE"
 },
 "DOLPHIN": {
 "face_value": 1.0,
@@ -4209,6 +4209,12 @@
 "face_value": 5.0,
 "isin": "INE01QM01018",
 "listed": "2022-06-01",
+"series": "EQ"
+},
+"ENCUBE": {
+"face_value": 1.0,
+"isin": "INE302V01026",
+"listed": "2026-12-10",
 "series": "EQ"
 },
 "ENDURANCE": {
@@ -5535,7 +5541,7 @@
 "face_value": 10.0,
 "isin": "INE115S01010",
 "listed": "2026-01-19",
-"series": "EQ"
+"series": "BE"
 },
 "HALDYNGL": {
 "face_value": 1.0,
@@ -7338,8 +7344,8 @@
 "series": "EQ"
 },
 "KAPSTON": {
-"face_value": 5.0,
-"isin": "INE542Z01028",
+"face_value": 1.0,
+"isin": "INE542Z01036",
 "listed": "2020-05-27",
 "series": "EQ"
 },
@@ -7617,7 +7623,7 @@
 "face_value": 2.0,
 "isin": "INE157H01023",
 "listed": "2007-05-31",
-"series": "EQ"
+"series": "BE"
 },
 "KNACK": {
 "face_value": 10.0,
@@ -10221,7 +10227,7 @@
 "face_value": 10.0,
 "isin": "INE749B01020",
 "listed": "2021-03-30",
-"series": "EQ"
+"series": "BE"
 },
 "OSIAHYPER": {
 "face_value": 1.0,
@@ -12953,6 +12959,12 @@
 "listed": "2010-05-20",
 "series": "EQ"
 },
+"SKCIL": {
+"face_value": 10.0,
+"isin": "INE260E01014",
+"listed": "2026-12-11",
+"series": "EQ"
+},
 "SKFINDIA": {
 "face_value": 10.0,
 "isin": "INE640A01023",
@@ -13140,8 +13152,8 @@
 "series": "EQ"
 },
 "SPAL": {
-"face_value": 10.0,
-"isin": "INE212I01016",
+"face_value": 2.0,
+"isin": "INE212I01024",
 "listed": "2016-08-12",
 "series": "EQ"
 },
@@ -14397,7 +14409,7 @@
 "face_value": 10.0,
 "isin": "INE932C01012",
 "listed": "1995-10-11",
-"series": "EQ"
+"series": "BE"
 },
 "TOLINS": {
 "face_value": 5.0,
@@ -14559,7 +14571,7 @@
 "face_value": 2.0,
 "isin": "INE615R01029",
 "listed": "2023-06-20",
-"series": "EQ"
+"series": "BE"
 },
 "TRUALT": {
 "face_value": 10.0,
