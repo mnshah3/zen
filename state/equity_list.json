@@ -2399,12 +2399,6 @@
 "listed": "2026-02-20",
 "series": "EQ"
 },
-"BONLON-RE": {
-"face_value": 10.0,
-"isin": "INE0B9A20018",
-"listed": "2026-12-02",
-"series": "BE"
-},
 "BORANA": {
 "face_value": 10.0,
 "isin": "INE16SF01016",
@@ -5745,7 +5739,7 @@
 "face_value": 2.0,
 "isin": "INE0Y9J01020",
 "listed": "2026-11-27",
-"series": "BE"
+"series": "EQ"
 },
 "HEIDELBERG": {
 "face_value": 10.0,
@@ -5907,12 +5901,6 @@
 "face_value": 1.0,
 "isin": "INE030A01027",
 "listed": "1995-07-06",
-"series": "EQ"
-},
-"HINDWAREAP": {
-"face_value": 2.0,
-"isin": "INE05AN01011",
-"listed": "2019-12-26",
 "series": "EQ"
 },
 "HINDZINC": {
@@ -6591,6 +6579,12 @@
 "face_value": 10.0,
 "isin": "INE020G01017",
 "listed": "2006-10-30",
+"series": "EQ"
+},
+"INTEGRIS": {
+"face_value": 1.0,
+"isin": "INE05GT01023",
+"listed": "2026-12-11",
 "series": "EQ"
 },
 "INTELLECT": {
@@ -9003,7 +8997,7 @@
 "face_value": 5.0,
 "isin": "INE588G01021",
 "listed": "2026-08-17",
-"series": "EQ"
+"series": "BE"
 },
 "MMFL": {
 "face_value": 10.0,
@@ -9747,7 +9741,7 @@
 "face_value": 10.0,
 "isin": "INE395U01014",
 "listed": "2023-02-21",
-"series": "EQ"
+"series": "BE"
 },
 "NIPPOBATRY": {
 "face_value": 5.0,
@@ -11373,7 +11367,7 @@
 "face_value": 10.0,
 "isin": "INE301A01014",
 "listed": "1995-10-18",
-"series": "EQ"
+"series": "BE"
 },
 "RAYMONDLSL": {
 "face_value": 2.0,
@@ -12831,7 +12825,7 @@
 "face_value": 10.0,
 "isin": "INE933B01012",
 "listed": "2007-07-19",
-"series": "EQ"
+"series": "BE"
 },
 "SIGNATURE": {
 "face_value": 1.0,
@@ -14273,6 +14267,12 @@
 "listed": "2023-10-16",
 "series": "EQ"
 },
+"TIERAMET": {
+"face_value": 2.0,
+"isin": "INE2S5801018",
+"listed": "2026-12-11",
+"series": "BE"
+},
 "TIGERLOGS": {
 "face_value": 1.0,
 "isin": "INE906O01029",
@@ -14373,6 +14373,12 @@
 "face_value": 10.0,
 "isin": "INE668A01016",
 "listed": "2022-09-15",
+"series": "EQ"
+},
+"TMCINDIA": {
+"face_value": 10.0,
+"isin": "INE1EKW01013",
+"listed": "2026-12-11",
 "series": "EQ"
 },
 "TMCV": {
@@ -14499,6 +14505,12 @@
 "face_value": 1.0,
 "isin": "INE103V01028",
 "listed": "2025-07-14",
+"series": "EQ"
+},
+"TRAVELPLUS": {
+"face_value": 1.0,
+"isin": "INE077301021",
+"listed": "2026-12-11",
 "series": "EQ"
 },
 "TREEHOUSE": {
