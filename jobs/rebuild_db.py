@@ -25,7 +25,7 @@ from __future__ import annotations
 import logging
 
 from zen.data import (announcements, bank_results, bse_announcements, corpactions, events, financials, indices,
-                      market_daily, shareholding, shareholding_detail, statements, store)
+                      market_daily, shareholding, shareholding_detail, shp_holders, statements, store)
 from zen.data import amfi_nav, brsr, bse_results, fpi_sectors, index_members, insider, ratings, rpt, segments, sme
 
 log = logging.getLogger(__name__)
@@ -56,6 +56,7 @@ def main() -> int:
         ("shareholding", lambda: shareholding.rebuild_shareholding(con)),
         ("pledges", lambda: shareholding.rebuild_pledges(con)),
         ("shareholding_detail", lambda: shareholding_detail.rebuild(con)),
+        ("shp_holders", lambda: shp_holders.rebuild(con)),            # named holders: promoter group, 1% and more, SBOs
         ("bank_results", lambda: bank_results.rebuild(con)),
         ("statements", lambda: statements.rebuild(con)),
         ("events", lambda: events.rebuild(con)),

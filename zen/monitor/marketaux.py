@@ -13,9 +13,10 @@ guessing goes away for anything this covers.
 
 THE FREE TIER IS SMALL, AND THE SHAPE OF THE CODE FOLLOWS FROM IT
 
-  100 requests per day, 3 articles per request.
+  25 requests per day (100 until late 2026; the account page read 25 on 8 Dec 2026),
+  3 articles per request.
 
-Three hundred articles a day is ample for one brief, but the request budget is
+Seventy-five articles a day is enough for one brief, but the request budget is
 not something to discover by exhausting it -- an exhausted budget on a Tuesday
 means no enriched news until Wednesday, silently. So the budget is explicit,
 counted, and enforced here rather than left to the API to refuse.
@@ -41,9 +42,10 @@ log = logging.getLogger(__name__)
 BASE = "https://api.marketaux.com/v1/news/all"
 KEY_ENV = "MARKETAUX_KEY"
 
-# Free tier: 100/day. A brief and a signal check both run daily, so this leaves
-# most of the allowance unspent rather than racing the ceiling.
-MAX_REQUESTS = 14
+# Free tier: 25/day. Only the brief uses it (the signal check has no key), so two runs in
+# a day, the morning one and a manual re-run, fit inside the allowance. 14 a run let a
+# second run spend the day's last requests and a third be refused (4 and 7 Dec 2026).
+MAX_REQUESTS = 12
 PER_REQUEST = 3          # free-tier hard cap; asking for more is silently capped
 
 # Theme -> the search string that finds it. Marketaux's search takes boolean

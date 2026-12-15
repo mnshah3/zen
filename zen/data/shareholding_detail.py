@@ -66,7 +66,7 @@ from xml.etree import ElementTree as ET
 
 import pandas as pd
 
-from zen.data import financials_legacy, shareholding, xbrl_cache
+from zen.data import financials_legacy, shareholding, shp_holders, xbrl_cache
 
 log = logging.getLogger(__name__)
 
@@ -268,8 +268,11 @@ _now = time.monotonic                              # the clock sessions are aged
 
 
 def fetch(todo: pd.DataFrame, session=None, pause: float = 0.3, give_up_after: int = 25,
-          make_session=financials_legacy.document_session) -> tuple[pd.DataFrame, int]:
+          make_session=financials_legacy.document_session, holders: list | None = None) -> tuple[pd.DataFrame, int]:
     """Read every document in `todo` (rows of documents()). Returns (rows, failed downloads).
+
+    With a `holders` list, each document's named holder lines (zen.data.shp_holders) are added to it as well, from
+    the same download, so the holders need no second fetch. The return is the same either way.
 
     A failed download is left out, so the next run tries it again, and `give_up_after` failures
     in a row stop the run. A document NSE no longer has (404) does not count toward that: old
@@ -301,6 +304,8 @@ def fetch(todo: pd.DataFrame, session=None, pause: float = 0.3, give_up_after: i
             time.sleep(pause * min(max(streak, 1), 10))
             continue
         doc = parse(content)
+        if holders is not None:
+            holders.extend(shp_holders.rows_for(meta, content))
         row = {"record_id": str(meta["record_id"]), "symbol": meta["symbol"], "period_end": meta["period_end"],
                "broadcast_dt": meta["broadcast_dt"], "xbrl_url": meta["xbrl_url"],
                **{k: doc.get(k) for k in FIGURES},

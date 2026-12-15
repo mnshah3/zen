@@ -135,6 +135,7 @@ jobs:
           [ ! -d data/shareholding ] || git add data/shareholding
           [ ! -d data/pledges ] || git add data/pledges
           [ ! -d data/shareholding_detail ] || git add data/shareholding_detail
+          [ ! -d data/shp_holders ] || git add data/shp_holders
           [ ! -d data/bank_results ] || git add data/bank_results
           [ ! -d data/statements ] || git add data/statements
           [ ! -d data/events ] || git add data/events

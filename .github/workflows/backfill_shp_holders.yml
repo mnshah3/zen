@@ -1,0 +1,88 @@
+name: backfill holders by name (manual)
+
+# One-off catch-up for data/shp_holders: each filing's named holders (the promoter group, every
+# public holder of 1% or more, the significant beneficial owners), read from the shareholding
+# filings' own documents (zen/data/shp_holders.py). Started by hand with the earliest period to
+# read; each run reads a few thousand filings, newest first, commits them, and starts the next run
+# itself until none are left. The daily data job keeps the files current afterwards. Research
+# data: no strategy reads it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Earliest period end to read (YYYY-MM-DD)"
+        default: "2025-03-31"
+      limit:
+        description: "Filings to read in this run"
+        default: "3000"
+      chain:
+        description: "Start the next run when filings remain (true or false)"
+        default: "true"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: backfill-shp-holders
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -r requirements-lock.txt
+
+      # The evening data job writes these same files: a run that would read inside its window waits.
+      - name: wait out the evening data job
+        run: |
+          now=$(date -u +%H%M)
+          if [ "$now" -ge 1430 ] && [ "$now" -lt 1645 ]; then
+            secs=$(( $(date -u -d "16:45" +%s) - $(date -u +%s) ))
+            echo "inside the evening data job's window: waiting ${secs}s"
+            sleep "$secs"
+          fi
+
+      - name: read the filings
+        id: read
+        run: |
+          python -m jobs.update_shareholding_detail --holders-only --no-archive --since "${{ inputs.since }}" --limit "${{ inputs.limit }}" --rows-out "$RUNNER_TEMP/holders.parquet" | tee run.log
+          echo "remaining=$(grep -o 'remaining=[0-9]*' run.log | tail -1 | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          echo "read=$(grep -o '[0-9,]* read' run.log | tail -1 | tr -dc '0-9')" >> "$GITHUB_OUTPUT"
+
+      - name: commit what was read
+        run: |
+          git config user.name  "zen-bot"
+          git config user.email "actions@github.com"
+          [ ! -d data/shp_holders ] || git add data/shp_holders
+          git diff --staged --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "data: holders by name backfill $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            # Another job pushed new versions of the same yearly files (binary): start again from
+            # GitHub's copy and merge this run's rows into it; write() keeps one set of rows a filing.
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main
+            [ -f "$RUNNER_TEMP/holders.parquet" ] || exit 1
+            python -m jobs.update_shareholding_detail --merge-holders "$RUNNER_TEMP/holders.parquet"
+            git add data/shp_holders
+            git diff --staged --quiet && { echo "nothing new after the merge"; exit 0; }
+            git commit -q -m "data: holders by name backfill $(date -u +%Y-%m-%d)"
+            sleep $((i * 15))
+          done
+          exit 1
+
+      # Only when this run made progress, so a run that read nothing cannot loop for ever.
+      - name: start the next run
+        if: ${{ inputs.chain == 'true' && steps.read.outputs.remaining != '0' && steps.read.outputs.read != '0' && steps.read.outputs.read != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run backfill_shp_holders.yml --ref main -f since="${{ inputs.since }}" -f limit="${{ inputs.limit }}" -f chain=true
