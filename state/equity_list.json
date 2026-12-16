@@ -1103,6 +1103,12 @@
 "listed": "2026-08-17",
 "series": "EQ"
 },
+"ARCOTECH": {
+"face_value": 2.0,
+"isin": "INE574I01035",
+"listed": "2014-04-16",
+"series": "BE"
+},
 "ARDEE": {
 "face_value": 2.0,
 "isin": "INE0XNF01022",
@@ -2301,7 +2307,7 @@
 "face_value": 2.0,
 "isin": "INE657B01025",
 "listed": "1997-03-12",
-"series": "EQ"
+"series": "BE"
 },
 "BLUECLOUDS": {
 "face_value": 1.0,
@@ -6303,6 +6309,12 @@
 "face_value": 1.0,
 "isin": "INE0LGX01024",
 "listed": "2026-03-09",
+"series": "EQ"
+},
+"INCRDFIN": {
+"face_value": 10.0,
+"isin": "INE732W01014",
+"listed": "2026-12-16",
 "series": "EQ"
 },
 "INCREDIBLE": {
@@ -15063,7 +15075,7 @@
 "face_value": 1.0,
 "isin": "INE098201036",
 "listed": "2022-04-19",
-"series": "EQ"
+"series": "BE"
 },
 "VEDAVAAG": {
 "face_value": 10.0,
@@ -15136,6 +15148,12 @@
 "isin": "INE0IQ001011",
 "listed": "2022-04-11",
 "series": "BE"
+},
+"VERITASFIN": {
+"face_value": 10.0,
+"isin": "INE448U01011",
+"listed": "2026-12-16",
+"series": "EQ"
 },
 "VERTOZ": {
 "face_value": 10.0,
