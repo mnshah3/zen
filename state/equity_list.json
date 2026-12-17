@@ -2163,7 +2163,7 @@
 "face_value": 10.0,
 "isin": "INE986A01012",
 "listed": "2026-04-20",
-"series": "EQ"
+"series": "BE"
 },
 "BIGBLOC": {
 "face_value": 2.0,
@@ -4521,6 +4521,12 @@
 "face_value": 5.0,
 "isin": "INE225B01021",
 "listed": "2026-08-04",
+"series": "EQ"
+},
+"FIBE": {
+"face_value": 5.0,
+"isin": "INE563X01029",
+"listed": "2026-12-17",
 "series": "EQ"
 },
 "FIBERWEB": {
@@ -7793,6 +7799,12 @@
 "listed": "2025-12-30",
 "series": "EQ"
 },
+"KRISHNAGVK": {
+"face_value": 2.0,
+"isin": "INE586B01026",
+"listed": "2000-12-20",
+"series": "EQ"
+},
 "KRITI": {
 "face_value": 1.0,
 "isin": "INE479D01038",
@@ -7941,6 +7953,12 @@
 "face_value": 100.0,
 "isin": "INE938C01019",
 "listed": "2026-08-17",
+"series": "EQ"
+},
+"LALBABA": {
+"face_value": 5.0,
+"isin": "INE1EEP01028",
+"listed": "2026-12-17",
 "series": "EQ"
 },
 "LALITHAA": {
@@ -13893,12 +13911,6 @@
 "face_value": 10.0,
 "isin": "INE123C01018",
 "listed": "1995-07-27",
-"series": "EQ"
-},
-"TAJGVK": {
-"face_value": 2.0,
-"isin": "INE586B01026",
-"listed": "2000-12-20",
 "series": "EQ"
 },
 "TAKE": {
