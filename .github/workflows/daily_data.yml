@@ -126,6 +126,14 @@ jobs:
         timeout-minutes: 10
         run: python -m jobs.update_official_industry
 
+      # India's macro series (zen/data/macro.py): the repo rate by day from BIS, RBI's policy decisions from RBI's
+      # press release archive, the rupee and main currencies from the Federal Reserve's H.10 and the ECB, and NSE's
+      # G-sec indices. Research data, read by no strategy. A minute or two. Never fatal.
+      - name: macro series
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python -m jobs.update_macro
+
       - name: commit new data
         run: |
           git config user.name  "zen-bot"
@@ -144,6 +152,7 @@ jobs:
           [ ! -d data/brsr ] || git add data/brsr
           [ ! -d data/sme ] || git add data/sme
           [ ! -d data/industry ] || git add data/industry
+          [ ! -d data/macro ] || git add data/macro
           [ ! -d data/bse_announcements ] || git add data/bse_announcements
           [ ! -f data/reference/bse_scrips.parquet ] || git add data/reference/bse_scrips.parquet
           git add data/reference/industry_nse.parquet
