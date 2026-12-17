@@ -7,6 +7,21 @@ SOURCES KEPT, AS CHECKED ON 16-17 DEC 2026 (free, no login, no key, an ordinary 
                 BIS's own note: "from 3 Apr 2001 onwards: official repo overnight rate", the bank rate before; only
                 the repo era is kept. BIS dates a change by the day it took effect and runs about two months behind
                 (19 Oct 2026 was its latest day on 16 Dec), so RBI's decisions below carry the rate past it.
+  fx            The rupee and the main currencies, daily, from two central banks:
+                - the Federal Reserve's H.10 release (federalreserve.gov Data Download Program, CSV): rupees per US
+                  dollar, US dollars per euro and per pound, yen per dollar, the noon buying rates in New York, from
+                  Feb 2000 (FRED's DEXINUS is the same series). H.10 comes out weekly, on Monday for the week before.
+                - the ECB's euro reference rates (data-api.ecb.europa.eu, EXR): rupees, dollars, pounds and yen per
+                  euro at 14:15 CET, from Jan 1999 (the rupee from 13 Jan 2000), published the same afternoon. Rupees
+                  per dollar from the ECB is a cross of its two rates, made in the research layer, not stored.
+
+NOT USED, AND WHY (checked 16-17 Dec 2026)
+  FBIL (fbil.org.in), the official rupee reference rates from Jul 2018 and the G-sec par yields: shown only through
+      the site's own pages (a script application that loads Google reCAPTCHA); FBIL offers no public file or
+      documented interface, so nothing is read from it.
+  CCIL (ccilindia.com), tenor-wise indicative G-sec yields: its Data & Statistics section needs a sign-in to
+      download, and its terms of use (5.2) forbid copying or scraping content not offered as a download.
+  RBI DBIE (data.rbi.org.in): an interactive portal with no documented public download interface.
 
 STORE
   data/macro/<name>.parquet, one row per (series, date, revision). Revision 0 is the value zen first stored, with
@@ -61,6 +76,72 @@ def changes(points: pd.DataFrame) -> pd.DataFrame:
     prev = p["value"].shift()
     ch = p[prev.notna() & (p["value"] != prev)]
     return pd.DataFrame({"date": ch["date"].to_numpy(), "value": ch["value"].to_numpy(), "prev": prev[ch.index].to_numpy()})
+
+
+# ---------------------------------------------------------------- the rupee and the main currencies
+
+# The H.10 package of every currency's rate (the Data Download Program's own link), and the ones kept:
+# (H.10 identifier, series, what it is)
+H10 = ("https://www.federalreserve.gov/datadownload/Output.aspx?rel=H10&series=60f32914ab61dfab590e0e470153e3ae"
+       "&lastobs={n}&from=&to=&filetype=csv&label=include&layout=seriescolumn")
+H10_KEEP = [("RXI_N.B.IN", "usdinr_h10", "rupees per US dollar"), ("RXI$US_N.B.EU", "eurusd_h10", "US dollars per euro"),
+            ("RXI$US_N.B.UK", "gbpusd_h10", "US dollars per pound"), ("RXI_N.B.JA", "usdjpy_h10", "yen per US dollar")]
+ECB = ("https://data-api.ecb.europa.eu/service/data/EXR/D.INR+USD+GBP+JPY.EUR.SP00.A"
+       "?format=csvdata&detail=dataonly&startPeriod={start}")
+ECB_KEEP = {"INR": "eurinr_ecb", "USD": "eurusd_ecb", "GBP": "eurgbp_ecb", "JPY": "eurjpy_ecb"}
+FX_LABELS = {s: lab for _, s, lab in H10_KEEP} | {"eurinr_ecb": "rupees per euro", "eurusd_ecb": "US dollars per euro",
+                                                  "eurgbp_ecb": "pounds per euro", "eurjpy_ecb": "yen per euro"}
+
+
+def h10_points(text: str) -> pd.DataFrame:
+    """The kept rates from H.10's CSV: five lines of labels, then a header row whose first cell is "Time Period";
+    a day without a rate is written "ND"."""
+    lines = text.splitlines()
+    head = next((i for i, l in enumerate(lines) if l.startswith('"Time Period"') or l.startswith("Time Period")), None)
+    if head is None:
+        raise ValueError("H.10 answer has no Time Period row")
+    df = pd.read_csv(io.StringIO("\n".join(lines[head:])))
+    out = []
+    for col, series, _ in H10_KEEP:
+        if col not in df.columns:
+            raise ValueError(f"H.10 answer lacks {col}")
+        v = pd.to_numeric(df[col], errors="coerce")
+        ok = v.notna()
+        out.append(pd.DataFrame({"series": series, "date": pd.to_datetime(df.loc[ok, "Time Period"]), "value": v[ok],
+                                 "source": f"Federal Reserve H.10 {col}"}))
+    return pd.concat(out, ignore_index=True)
+
+
+def ecb_points(text: str) -> pd.DataFrame:
+    df = pd.read_csv(io.StringIO(text))
+    if not {"CURRENCY", "TIME_PERIOD", "OBS_VALUE"} <= set(df.columns):
+        raise ValueError("ECB answer lacks CURRENCY, TIME_PERIOD or OBS_VALUE")
+    df = df[df["CURRENCY"].isin(ECB_KEEP) & pd.to_numeric(df["OBS_VALUE"], errors="coerce").notna()]
+    return pd.DataFrame({"series": df["CURRENCY"].map(ECB_KEEP), "date": pd.to_datetime(df["TIME_PERIOD"]),
+                         "value": df["OBS_VALUE"].astype(float),
+                         "source": "ECB euro reference rate EXR D." + df["CURRENCY"] + ".EUR.SP00.A"}).reset_index(drop=True)
+
+
+def fetch_fx(session, backfill: bool = False, start: str = "1999-01-01") -> pd.DataFrame:
+    """Both sources; one failing leaves the other (the caller sees an error only when both fail)."""
+    parts, errors = [], []
+    try:
+        r = session.get(H10.format(n=7000 if backfill else 40), timeout=TIMEOUT, headers=HEADERS)
+        r.raise_for_status()
+        parts.append(h10_points(r.text))
+    except Exception as e:                           # noqa: BLE001 - the ECB's rates still come
+        errors.append(f"H.10 {type(e).__name__}")
+        log.warning("H.10 not read (%s: %s)", type(e).__name__, e)
+    try:
+        r = session.get(ECB.format(start=start), timeout=TIMEOUT, headers=HEADERS)
+        r.raise_for_status()
+        parts.append(ecb_points(r.text))
+    except Exception as e:                           # noqa: BLE001
+        errors.append(f"ECB {type(e).__name__}")
+        log.warning("ECB not read (%s: %s)", type(e).__name__, e)
+    if not parts:
+        raise RuntimeError("; ".join(errors))
+    return pd.concat(parts, ignore_index=True)
 
 
 # ---------------------------------------------------------------- the store

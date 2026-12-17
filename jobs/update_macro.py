@@ -26,7 +26,13 @@ def update_policy_rate(session, root: Path, seen, backfill: bool) -> int:
     return macro.append("policy_rate", macro.merge(macro.load("policy_rate", root), fresh, seen), root)
 
 
-SOURCES = [("policy rate (BIS)", update_policy_rate)]
+def update_fx(session, root: Path, seen, backfill: bool) -> int:
+    start = "1999-01-01" if backfill else f"{seen.year - 1}-12-01"
+    fresh = macro.fetch_fx(session, backfill, start)
+    return macro.append("fx", macro.merge(macro.load("fx", root), fresh, seen), root)
+
+
+SOURCES = [("policy rate (BIS)", update_policy_rate), ("fx (H.10, ECB)", update_fx)]
 
 
 def main(argv=None) -> int:
