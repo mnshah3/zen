@@ -1463,6 +1463,12 @@
 "listed": "1996-10-23",
 "series": "EQ"
 },
+"ATOMBERG": {
+"face_value": 10.0,
+"isin": "INE0PF101013",
+"listed": "2026-12-18",
+"series": "EQ"
+},
 "ATUL": {
 "face_value": 10.0,
 "isin": "INE100A01010",
@@ -11026,6 +11032,12 @@
 "isin": "INE15EH01014",
 "listed": "2026-09-04",
 "series": "BE"
+},
+"PRISMOYO": {
+"face_value": 1.0,
+"isin": "INE561T01021",
+"listed": "2026-12-18",
+"series": "EQ"
 },
 "PRISMX": {
 "face_value": 1.0,
