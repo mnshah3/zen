@@ -86,7 +86,10 @@ def _short_form(core: str) -> str | None:
 NOT_NEWS = re.compile(r"stock price, news, quote|share price (today|live)|share price update|stock quote"
                       r"|\b(share|stock) price( (nse|bse|today|live))?\s*$|\bprice prediction\b"
                       r"|\bprice target 20\d\d\b|\boption chain\b"
-                      r"|\bphotos in india\b|\b(image|photo)s? gallery\b|\bwallpapers?\b", re.I)
+                      r"|\bphotos in india\b|\b(image|photo)s? gallery\b|\bwallpapers?\b"
+                      # a page a program writes for every stock (23 Dec 2026: "Sun Pharma Share Price Highlights: Sun Pharma Stock
+                      # Price History", about 40 a month in Mint's feed)
+                      r"|\bshare price highlights\b|\bstock price history\b", re.I)
 # outlets that publish machine-written notes on each day's price move or a rating model's output
 BOT_SOURCES = {"ad hoc news", "marketsmojo", "univest",
                # 23 Dec 2026, the outlets the search brought to the owner's held and followed names in the week to 22 Dec:
@@ -127,7 +130,11 @@ CAPTION_WORDS = 9
 CATALOGUE_SOURCES = {"autocar india", "bikewale", "carwale", "bikedekho", "cardekho", "zigwheels"}
 STOP = {"a", "an", "the", "and", "or", "of", "in", "on", "at", "to", "for", "with", "by", "from", "as", "is", "its",
         "it", "after", "over", "into", "up", "us", "rs", "inr", "crore", "cr", "lakh", "share", "shares", "stock",
-        "stocks", "ltd", "limited"}
+        "stocks", "ltd", "limited",
+        # 23 Dec 2026: words every kind of headline writes ("Alembic Pharma gets FDA nod for Riociguat" and "Lupin, Alembic
+        # get FDA nod for depression drug" are two stories, not one)
+        "get", "gets", "got", "says", "said", "see", "sees", "set", "sets", "will", "may", "can", "new", "more", "than",
+        "how", "why", "what", "here", "this", "that", "amid", "despite", "vs", "check", "details", "know"}
 
 
 def _catalogue_entry(title: str, src: str) -> bool:

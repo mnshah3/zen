@@ -42,7 +42,8 @@ def test_core_name_and_quote_pages():
               "Bajaj Auto Share Price Prediction 2027: Target Rs 11,399-12,757",
               "Hero MotoCorp Xtreme 250R Grille Image \u2013 Xtreme 250R Photos in India",
               "Bajaj Auto (BAJAJ-AUTO) Share Price NSE",
-              "HERO MOTOCORP LIMITED Option Chain - Live HERO MOTOCORP LIMITED Option Chain Data, OI & Price"]:
+              "HERO MOTOCORP LIMITED Option Chain - Live HERO MOTOCORP LIMITED Option Chain Data, OI & Price",
+              "Sun Pharma Share Price Highlights: Sun Pharma Stock Price History"]:
         assert cn.NOT_NEWS.search(t), t
     for t in ["Aurobindo Pharma recalls over 1.1 lakh bottles of paracetamol in US",
               "Uflex, Spectra Systems Bid for RBI Polymer Banknote Tender",
@@ -158,3 +159,9 @@ def test_outlets_have_one_name_and_foreign_copies_go(monkeypatch):
     got = cn.headlines("HDFC Bank Limited", "HDFCBANK")
     assert sorted((x["src"], x["t"][:20]) for x in got) == [("CNBC-TV18", "HDFC Bank raises Rs "), ("Economic Times", "HDFC Bank names a ne")]
     assert cn.outlet("Livemint") == "Mint" and cn.outlet("The Business Standard") == "The Business Standard"
+
+
+def test_two_stories_that_share_only_common_words_stay_apart():
+    a = cn._words("Alembic Pharma gets FDA nod for Riociguat tablets", "Alembic")
+    b = cn._words("Lupin, Alembic get FDA nod for depression drug", "Alembic")
+    assert not cn.same_story(a, b)
