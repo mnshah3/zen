@@ -26,6 +26,17 @@ def test_a_headline_must_name_the_company(title, name, symbol, want):
 def test_core_name_and_quote_pages():
     assert cn.core_name("Aurobindo Pharma Limited") == "Aurobindo Pharma"
     assert cn.core_name("Akme Fintrade (India) Limited") == "Akme Fintrade"
+    # 23 Dec 2026: a legal word only at the end, "Corporation" inside a name kept, a leading "The" dropped
+    assert cn.core_name("General Insurance Corporation of India") == "General Insurance Corporation of India"
+    assert cn.core_name("Shipping Corporation Of India Limited") == "Shipping Corporation Of India"
+    assert cn.core_name("The New India Assurance Company Limited") == "New India Assurance"
+    assert cn.core_name("The Federal Bank  Limited") == "Federal Bank"
+    assert cn.core_name("Hindustan Petroleum Corporation Limited") == "Hindustan Petroleum"
+    assert cn.core_name("Shree Digvijay Cement Co.Ltd") == "Shree Digvijay Cement"
+    assert cn.core_name("D.B.Corp Limited") == "D.B.Corp"
+    assert cn._short_form("Jammu & Kashmir Bank") is None and cn._short_form("Great Eastern Shipping") == "Great Eastern"
+    assert cn.mentions("New India Assurance loses market share", "The New India Assurance Company Limited", "NIACL")
+    assert not cn.mentions("The great rotation into banks", "The Great Eastern Shipping Company Limited", "GESHIP")
     assert cn.NOT_NEWS.search("Aurobindo Pharma Limited (AUROPHARMA.NS) stock price, news, quote and history")
     for t in ["Hindalco Industries Share Price", "Aurobindo Pharma (NSEI:AUROPHARMA) Stock Price",
               "Bajaj Auto Share Price Prediction 2027: Target Rs 11,399-12,757",
@@ -135,3 +146,15 @@ def test_a_network_failure_is_an_empty_list(monkeypatch):
         raise OSError("offline")
     monkeypatch.setattr(cn.requests, "get", boom)
     assert cn.headlines("Oil India Limited", "OIL") == []
+
+
+def test_outlets_have_one_name_and_foreign_copies_go(monkeypatch):
+    _feed(monkeypatch, [
+        ("HDFC Bank names a new chief risk officer", "The Economic Times"),
+        ("HDFC Bank shares: what the chart says", "TradingView"),
+        ("HDFC Bank \uc2e0\uaddc \uc9c0\uc810 \uac1c\uc124 \ubc1c\ud45c", "\uc7ac\uacbd\uc77c\ubcf4"),
+        ("HDFC Bank raises Rs 5,000 crore through bonds", "CNBC TV18"),
+    ])
+    got = cn.headlines("HDFC Bank Limited", "HDFCBANK")
+    assert sorted((x["src"], x["t"][:20]) for x in got) == [("CNBC-TV18", "HDFC Bank raises Rs "), ("Economic Times", "HDFC Bank names a ne")]
+    assert cn.outlet("Livemint") == "Mint" and cn.outlet("The Business Standard") == "The Business Standard"

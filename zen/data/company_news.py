@@ -36,7 +36,13 @@ import requests
 
 GNEWS = "https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en"
 UA = "Mozilla/5.0 (compatible; zen-research/1.0)"
-SUFFIX = re.compile(r"\b(limited|ltd\.?|private|pvt\.?|corporation|corp\.?|company|co\.?|inc\.?|plc)\b\.?", re.I)
+# 23 Dec 2026: a legal word is taken off only at the end of a name; "Corporation" or "Company" inside one is part of it
+# ("General Insurance Corporation of India" had become "General Insurance of India", which no story writes, so GIC Re's
+# page found nothing), and a leading "The" goes ("The Federal Bank", "The Indian Hotels Company": the press writes
+# "Federal Bank", "Indian Hotels")
+SUFFIX_END = re.compile(r"[\s,]+(?:limited|ltd\.?|private|pvt\.?|corporation|corp\.?|company|co\.?|inc\.?|plc)\.?$", re.I)
+LEGAL = re.compile(r"\b(?:limited|ltd\.?|private|pvt\.?|inc\.?|plc)\b\.?", re.I)
+CONNECT = {"&", "and", "of", "the", "for", "in", "on", "at", "to", "a"}
 GENERIC = {"india", "indian", "the", "and", "of", "industries", "bank", "finance", "financial", "tata", "adani",
            "bajaj", "hindustan", "national", "general", "new", "first", "global", "international", "power",
            "energy", "infra", "infrastructure", "steel", "motors", "capital", "services", "technologies", "systems"}
@@ -44,9 +50,16 @@ GENERIC = {"india", "indian", "the", "and", "of", "industries", "bank", "finance
 
 def core_name(name: str) -> str:
     """The company's name without its legal suffix or brackets: 'Tata Consultancy Services'."""
-    n = re.sub(r"\(.*?\)", " ", name or "")
-    n = SUFFIX.sub(" ", n)
-    return " ".join(n.split()).strip(" .,-")
+    n = " ".join(re.sub(r"\(.*?\)", " ", name or "").split()).strip(" .,-")
+
+    def trail(x: str) -> str:
+        while (m := SUFFIX_END.search(x)) and m.start() > 0:
+            x = x[:m.start()].strip(" .,-")
+        return x
+    n = trail(" ".join(LEGAL.sub(" ", trail(n)).split()).strip(" .,-"))
+    if n.lower().startswith("the ") and len(n.split()) > 1:
+        n = n[4:].strip()
+    return n
 
 
 def _phrase(text: str) -> str:
@@ -61,8 +74,11 @@ def _has(text: str, phrase: str) -> bool:
 
 
 def _short_form(core: str) -> str | None:
+    """The first two words of a name of three or more, unless both are generic or the second is a joining word ("Jammu &",
+    "Motor &" are fragments)."""
     words = core.split()
-    if len(words) >= 3 and not ({w.lower() for w in words[:2]} <= GENERIC):
+    if (len(words) >= 3 and not ({w.lower() for w in words[:2]} <= GENERIC)
+            and words[1].lower() not in CONNECT and words[0].lower() != "the"):
         return " ".join(words[:2])
     return None
 
@@ -72,7 +88,34 @@ NOT_NEWS = re.compile(r"stock price, news, quote|share price (today|live)|share 
                       r"|\bprice target 20\d\d\b|\boption chain\b"
                       r"|\bphotos in india\b|\b(image|photo)s? gallery\b|\bwallpapers?\b", re.I)
 # outlets that publish machine-written notes on each day's price move or a rating model's output
-BOT_SOURCES = {"ad hoc news", "marketsmojo", "univest"}
+BOT_SOURCES = {"ad hoc news", "marketsmojo", "univest",
+               # 23 Dec 2026, the outlets the search brought to the owner's held and followed names in the week to 22 Dec:
+               # notes a program writes from filings, prices or a model (scanx.trade 53, Kalkine India 23, TradingView 17,
+               # Simply Wall St 7, Traders Union 6, Multibagg AI 4), and pages that are not news (IMDb, Sofascore, YouTube,
+               # LinkedIn, Robinhood, Dealroom); regional copies of a story already carried elsewhere
+               "scanx.trade", "kalkine india", "kalkine media", "tradingview", "simply wall st", "simply wall st.",
+               "traders union", "multibagg ai", "markhub24", "equitypandit", "flipitmoney", "sahi", "tipranks", "trefis",
+               "marketbeat", "stocktitan", "imdb", "sofascore", "youtube", "linkedin", "robinhood", "dealroom",
+               "fundsforngos", "motorcycles data", "yahoo finance uk", "yahoo finance australia", "yahoo! finance canada",
+               "investing.com south africa", "fashionnetwork france", "fashionnetwork deutschland"}
+# one outlet under several names in the search's results
+OUTLET = {"the economic times": "Economic Times", "economictimes": "Economic Times", "cnbc tv18": "CNBC-TV18",
+          "cnbctv18": "CNBC-TV18", "livemint": "Mint", "mint": "Mint", "moneycontrol.com": "Moneycontrol",
+          "moneycontrol": "Moneycontrol", "the financial express": "Financial Express", "financial express": "Financial Express",
+          "the hindu businessline": "BusinessLine", "businessline": "BusinessLine", "business standard": "Business Standard",
+          "ndtv profit": "NDTV Profit"}
+
+
+def outlet(src: str | None) -> str | None:
+    """The outlet's one name ("The Economic Times" and "Economic Times" are one)."""
+    s = (src or "").strip()
+    return OUTLET.get(s.lower(), s) or None
+
+
+def english(title: str) -> bool:
+    """Whether a headline is written in English: most of its letters are Latin (a Korean daily's copy of a story is not)."""
+    letters = [ch for ch in title if ch.isalpha()]
+    return bool(letters) and sum(ch.isascii() for ch in letters) >= 0.7 * len(letters)
 TICKER = re.compile(r"\b[A-Z0-9&-]+\.(NS|BO)\b")
 GALLERY_HEAD, GALLERY_TAIL = 4, 3      # shared leading words, and the longest tail that still reads as a caption
 # a short title that ends in the name of a vehicle part or a view is a picture's caption
@@ -169,7 +212,7 @@ def headlines(name: str, symbol: str, days: int = 7, limit: int = 6, timeout: in
         raw = (e.get("title") or "").strip()
         src = ((e.get("source") or {}).get("title") or "").strip()
         title = raw[: -len(src) - 3].strip() if src and raw.endswith(" - " + src) else raw
-        if (not title or _bad_source(src) or NOT_NEWS.search(title) or TICKER.search(title)
+        if (not title or _bad_source(src) or not english(title) or NOT_NEWS.search(title) or TICKER.search(title)
                 or (len(title.split()) <= CAPTION_WORDS and CAPTION.search(title)) or _catalogue_entry(title, src)
                 or not mentions(title, name, symbol)):
             continue
@@ -184,7 +227,7 @@ def headlines(name: str, symbol: str, days: int = 7, limit: int = 6, timeout: in
         link = e.get("link") or ""
         if not link.startswith("https://"):
             continue
-        out.append({"t": title, "src": src or None, "u": link, "dt": when})
+        out.append({"t": title, "src": outlet(src), "u": link, "dt": when})
     gal = _galleries(out)
     out = [x for x in out if _gallery_key(x) not in gal]
     out.sort(key=lambda x: x["dt"] or "", reverse=True)
