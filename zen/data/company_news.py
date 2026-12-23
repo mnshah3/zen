@@ -25,6 +25,7 @@ does not republish articles. Network failures return an empty list, never an err
 
 from __future__ import annotations
 
+import calendar
 import re
 import time
 from datetime import datetime, timezone
@@ -178,7 +179,8 @@ def headlines(name: str, symbol: str, days: int = 7, limit: int = 6, timeout: in
         seen.add(k)
         when = None
         if e.get("published_parsed"):
-            when = datetime.fromtimestamp(time.mktime(e.published_parsed), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            # feedparser gives UTC; time.mktime would read it as local time (right only on a UTC machine)
+            when = datetime.fromtimestamp(calendar.timegm(e.published_parsed), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         link = e.get("link") or ""
         if not link.startswith("https://"):
             continue

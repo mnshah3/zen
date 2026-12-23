@@ -71,3 +71,32 @@ def test_base_2011_12s_overall_growth_column_is_read(monkeypatch):
     got = oi.ici_points(b"", "2011-12", "u")
     o = got[got["series"] == "ici_overall"].iloc[0]
     assert (o["value"], o["yoy"]) == (100.0, 1.0) and len(got) == 9
+
+
+def test_wpi_growth_is_the_index_against_a_year_before_in_the_same_base():
+    rows = [{"base_year": "2022-23", "year": 2025, "month": "October", "major_group": "Wholesale Price Index", "group": None,
+             "index_value": "110.0"},
+            {"base_year": "2022-23", "year": 2026, "month": "October", "major_group": "Wholesale Price Index", "group": None,
+             "index_value": "113.3"},
+            {"base_year": "2022-23", "year": 2026, "month": "October", "major_group": "Wholesale Price Index",
+             "group": "Food Articles", "index_value": "130.0"}]
+    out = oi.wpi_points(rows, "wpi_all", "2022-23", "u").sort_values("period")
+    assert out["value"].tolist() == [110.0, 113.3]                     # the group's row is not the headline
+    assert pd.isna(out["yoy"].iloc[0]) and out["yoy"].iloc[1] == 3.0
+
+
+def test_gdp_quarters_are_dated_by_their_first_month():
+    rows = [{"base_year": "2022-23", "series": "Current", "year": "2026-27", "frequency": "Quarterly", "quarter": "Q2",
+             "current_price": "12.5", "constant_price": "7.9"},
+            {"base_year": "2022-23", "series": "Current", "year": "2025-26", "frequency": "Quarterly", "quarter": "Q4",
+             "current_price": "9.2", "constant_price": "8.6"}]
+    out = oi.gdp_points(rows, "2022-23", "u")
+    got = {(r.series, r.period.strftime("%Y-%m")): r.yoy for r in out.itertuples()}
+    assert got == {("gdp_real", "2026-07"): 7.9, ("gdp_nominal", "2026-07"): 12.5, ("gdp_real", "2026-01"): 8.6,
+                   ("gdp_nominal", "2026-01"): 9.2}
+
+
+def test_wpi_and_gdp_release_dates():
+    assert oi.calendar_release("wpi_all", pd.Timestamp(2026, 10, 1), CAL) == date(2026, 11, 16)     # 14 Nov: a Saturday
+    assert oi.calendar_release("gdp_real", pd.Timestamp(2026, 7, 1), CAL) == date(2026, 11, 30)     # Q2: end of November
+    assert oi.calendar_release("gdp_real", pd.Timestamp(2026, 1, 1), CAL) == date(2026, 5, 29)      # Q4: 31 May a Sunday

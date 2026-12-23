@@ -207,7 +207,7 @@
 "face_value": 10.0,
 "isin": "INE251C01025",
 "listed": "2021-09-09",
-"series": "BE"
+"series": "EQ"
 },
 "ABMKNO": {
 "face_value": 5.0,
@@ -447,7 +447,7 @@
 "face_value": 10.0,
 "isin": "INE035801013",
 "listed": "2023-01-12",
-"series": "EQ"
+"series": "BE"
 },
 "AEROPLANE": {
 "face_value": 10.0,
@@ -849,7 +849,7 @@
 "face_value": 10.0,
 "isin": "INE005I01014",
 "listed": "2007-03-19",
-"series": "BE"
+"series": "EQ"
 },
 "AMJLAND": {
 "face_value": 2.0,
@@ -921,7 +921,7 @@
 "face_value": 10.0,
 "isin": "INE02AR01019",
 "listed": "2021-06-04",
-"series": "BE"
+"series": "EQ"
 },
 "ANNAPURNA": {
 "face_value": 10.0,
@@ -1101,6 +1101,12 @@
 "face_value": 10.0,
 "isin": "INE372M01010",
 "listed": "2026-08-17",
+"series": "EQ"
+},
+"ARCOTECH": {
+"face_value": 2.0,
+"isin": "INE574I01035",
+"listed": "2014-04-16",
 "series": "EQ"
 },
 "ARDEE": {
@@ -1455,6 +1461,12 @@
 "face_value": 5.0,
 "isin": "INE446A01025",
 "listed": "1996-10-23",
+"series": "EQ"
+},
+"ATOMBERG": {
+"face_value": 10.0,
+"isin": "INE0PF101013",
+"listed": "2026-12-18",
 "series": "EQ"
 },
 "ATUL": {
@@ -2157,7 +2169,7 @@
 "face_value": 10.0,
 "isin": "INE986A01012",
 "listed": "2026-04-20",
-"series": "EQ"
+"series": "BE"
 },
 "BIGBLOC": {
 "face_value": 2.0,
@@ -2301,7 +2313,7 @@
 "face_value": 2.0,
 "isin": "INE657B01025",
 "listed": "1997-03-12",
-"series": "EQ"
+"series": "BE"
 },
 "BLUECLOUDS": {
 "face_value": 1.0,
@@ -2430,8 +2442,8 @@
 "series": "EQ"
 },
 "BOSCHLTD": {
-"face_value": 10.0,
-"isin": "INE323A01026",
+"face_value": 2.0,
+"isin": "INE323A01034",
 "listed": "2003-05-12",
 "series": "EQ"
 },
@@ -2811,7 +2823,7 @@
 "face_value": 5.0,
 "isin": "INE700F01024",
 "listed": "2026-08-17",
-"series": "BE"
+"series": "EQ"
 },
 "CGCL": {
 "face_value": 1.0,
@@ -3513,7 +3525,7 @@
 "face_value": 10.0,
 "isin": "INE00IY01012",
 "listed": "2026-08-17",
-"series": "BE"
+"series": "EQ"
 },
 "DEEPA": {
 "face_value": 2.0,
@@ -3717,7 +3729,7 @@
 "face_value": 10.0,
 "isin": "INE731U01028",
 "listed": "2021-10-18",
-"series": "EQ"
+"series": "BE"
 },
 "DISAQ": {
 "face_value": 10.0,
@@ -4517,6 +4529,12 @@
 "listed": "2026-08-04",
 "series": "EQ"
 },
+"FIBE": {
+"face_value": 5.0,
+"isin": "INE563X01029",
+"listed": "2026-12-17",
+"series": "EQ"
+},
 "FIBERWEB": {
 "face_value": 10.0,
 "isin": "INE296C01020",
@@ -5265,7 +5283,7 @@
 "face_value": 10.0,
 "isin": "INE361K01017",
 "listed": "2026-05-08",
-"series": "BE"
+"series": "EQ"
 },
 "GRANDOAK": {
 "face_value": 10.0,
@@ -5301,7 +5319,7 @@
 "face_value": 2.0,
 "isin": "INE214F01026",
 "listed": "2026-04-20",
-"series": "BE"
+"series": "EQ"
 },
 "GRAVITA": {
 "face_value": 2.0,
@@ -5933,12 +5951,6 @@
 "listed": "2018-05-07",
 "series": "EQ"
 },
-"HITECHCORP": {
-"face_value": 10.0,
-"isin": "INE120D01012",
-"listed": "2007-12-20",
-"series": "BE"
-},
 "HITECHGEAR": {
 "face_value": 10.0,
 "isin": "INE127B01011",
@@ -6303,6 +6315,12 @@
 "face_value": 1.0,
 "isin": "INE0LGX01024",
 "listed": "2026-03-09",
+"series": "EQ"
+},
+"INCRDFIN": {
+"face_value": 10.0,
+"isin": "INE732W01014",
+"listed": "2026-12-16",
 "series": "EQ"
 },
 "INCREDIBLE": {
@@ -7781,6 +7799,12 @@
 "listed": "2025-12-30",
 "series": "EQ"
 },
+"KRISHNAGVK": {
+"face_value": 2.0,
+"isin": "INE586B01026",
+"listed": "2000-12-20",
+"series": "EQ"
+},
 "KRITI": {
 "face_value": 1.0,
 "isin": "INE479D01038",
@@ -7875,7 +7899,7 @@
 "face_value": 10.0,
 "isin": "INE1SPP01016",
 "listed": "2025-11-27",
-"series": "BE"
+"series": "EQ"
 },
 "KTKBANK": {
 "face_value": 10.0,
@@ -7905,7 +7929,7 @@
 "face_value": 10.0,
 "isin": "INE519D01015",
 "listed": "2026-08-17",
-"series": "BE"
+"series": "EQ"
 },
 "LAGNAM": {
 "face_value": 10.0,
@@ -7929,6 +7953,12 @@
 "face_value": 100.0,
 "isin": "INE938C01019",
 "listed": "2026-08-17",
+"series": "EQ"
+},
+"LALBABA": {
+"face_value": 5.0,
+"isin": "INE1EEP01028",
+"listed": "2026-12-17",
 "series": "EQ"
 },
 "LALITHAA": {
@@ -8475,7 +8505,7 @@
 "face_value": 2.0,
 "isin": "INE015D01022",
 "listed": "2008-01-08",
-"series": "EQ"
+"series": "BE"
 },
 "MANAKSTEEL": {
 "face_value": 1.0,
@@ -8661,7 +8691,7 @@
 "face_value": 10.0,
 "isin": "INE1DHT01017",
 "listed": "2026-12-08",
-"series": "BE"
+"series": "EQ"
 },
 "MATRIMONY": {
 "face_value": 5.0,
@@ -8781,7 +8811,7 @@
 "face_value": 10.0,
 "isin": "INE646B01010",
 "listed": "2021-10-27",
-"series": "BE"
+"series": "EQ"
 },
 "MEDICAPQ": {
 "face_value": 10.0,
@@ -9147,7 +9177,7 @@
 "face_value": 10.0,
 "isin": "INE1WHW01011",
 "listed": "2026-12-09",
-"series": "BE"
+"series": "EQ"
 },
 "MONTECARLO": {
 "face_value": 10.0,
@@ -9315,7 +9345,7 @@
 "face_value": 1.0,
 "isin": "INE0CG401037",
 "listed": "2024-03-07",
-"series": "BE"
+"series": "EQ"
 },
 "MUKTAARTS": {
 "face_value": 5.0,
@@ -10521,7 +10551,7 @@
 "face_value": 10.0,
 "isin": "INE418E01018",
 "listed": "2026-08-17",
-"series": "EQ"
+"series": "BE"
 },
 "PERNIASPOP": {
 "face_value": 10.0,
@@ -10997,6 +11027,12 @@
 "listed": "2026-09-04",
 "series": "BE"
 },
+"PRISMOYO": {
+"face_value": 1.0,
+"isin": "INE561T01021",
+"listed": "2026-12-18",
+"series": "EQ"
+},
 "PRISMX": {
 "face_value": 1.0,
 "isin": "INE286N01028",
@@ -11193,7 +11229,7 @@
 "face_value": 2.0,
 "isin": "INE583V01021",
 "listed": "2022-07-18",
-"series": "BE"
+"series": "EQ"
 },
 "RADIANTCMS": {
 "face_value": 1.0,
@@ -12579,7 +12615,7 @@
 "face_value": 10.0,
 "isin": "INE268L01046",
 "listed": "2011-01-12",
-"series": "BE"
+"series": "EQ"
 },
 "SHEMAROO": {
 "face_value": 10.0,
@@ -12861,7 +12897,7 @@
 "face_value": 1.0,
 "isin": "INE112X01025",
 "listed": "2021-10-22",
-"series": "BE"
+"series": "EQ"
 },
 "SIL": {
 "face_value": 5.0,
@@ -12879,6 +12915,12 @@
 "face_value": 10.0,
 "isin": "INE923A01015",
 "listed": "1996-05-22",
+"series": "EQ"
+},
+"SILLVERTON": {
+"face_value": 5.0,
+"isin": "INE1C2101020",
+"listed": "2026-12-23",
 "series": "EQ"
 },
 "SILVERTUC": {
@@ -13509,7 +13551,7 @@
 "face_value": 2.0,
 "isin": "INE235C01036",
 "listed": "2010-12-10",
-"series": "EQ"
+"series": "BE"
 },
 "SUMICHEM": {
 "face_value": 10.0,
@@ -13751,6 +13793,12 @@
 "listed": "2005-10-19",
 "series": "EQ"
 },
+"SVATANTRA": {
+"face_value": 10.0,
+"isin": "INE00MX01016",
+"listed": "2026-12-23",
+"series": "EQ"
+},
 "SVGLOBAL": {
 "face_value": 5.0,
 "isin": "INE159L01013",
@@ -13881,12 +13929,6 @@
 "face_value": 10.0,
 "isin": "INE123C01018",
 "listed": "1995-07-27",
-"series": "EQ"
-},
-"TAJGVK": {
-"face_value": 2.0,
-"isin": "INE586B01026",
-"listed": "2000-12-20",
 "series": "EQ"
 },
 "TAKE": {
@@ -14121,7 +14163,7 @@
 "face_value": 10.0,
 "isin": "INE014B01011",
 "listed": "1995-12-06",
-"series": "EQ"
+"series": "BE"
 },
 "TEGA": {
 "face_value": 10.0,
@@ -15063,7 +15105,7 @@
 "face_value": 1.0,
 "isin": "INE098201036",
 "listed": "2022-04-19",
-"series": "EQ"
+"series": "BE"
 },
 "VEDAVAAG": {
 "face_value": 10.0,
@@ -15136,6 +15178,12 @@
 "isin": "INE0IQ001011",
 "listed": "2022-04-11",
 "series": "BE"
+},
+"VERITASFIN": {
+"face_value": 10.0,
+"isin": "INE448U01011",
+"listed": "2026-12-16",
+"series": "EQ"
 },
 "VERTOZ": {
 "face_value": 10.0,
@@ -15279,7 +15327,7 @@
 "face_value": 1.0,
 "isin": "INE250B01029",
 "listed": "2008-07-21",
-"series": "EQ"
+"series": "BE"
 },
 "VIPCLOTHNG": {
 "face_value": 2.0,

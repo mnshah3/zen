@@ -1,5 +1,5 @@
 """Official monthly industry statistics into data/industry (zen.data.official_industry): the Index of Industrial
-Production and the Consumer Price Index from MoSPI's API, and the eight core industries from the Office of the Economic
+Production, the Consumer and Wholesale Price Indices and quarterly GDP growth from MoSPI's API, and the eight core industries from the Office of the Economic
 Adviser's workbooks, each month with the day it became public.
 
     python -m jobs.update_official_industry               # this year and last: new months and revisions
@@ -54,6 +54,14 @@ def fetch_all(session, years: list[int] | None, months_2024: list[pd.Timestamp])
     except Exception as e:                           # noqa: BLE001
         failed.append("CPI 2024")
         log.warning("CPI 2024 not read (%s: %s)", type(e).__name__, e)
+    for base in BASES_IIP:                          # WPI and GDP have the same two bases as IIP
+        for name, fetch in (("WPI", oi.fetch_wpi), ("GDP", oi.fetch_gdp)):
+            try:
+                parts.append(fetch(session, base))
+                ok.append(f"{name} {base}")
+            except Exception as e:                   # noqa: BLE001
+                failed.append(f"{name} {base}")
+                log.warning("%s %s not read (%s: %s)", name, base, type(e).__name__, e)
     try:
         page = oi.oea_get(session, oi.ICI_PAGE).text
         latest = oi.ici_latest_release(page)
@@ -146,7 +154,8 @@ def main(argv=None) -> int:
             d = ici.get(pd.Timestamp(period))
             return (d, "the month's press release") if d else (None, "no release date read")
         d = oi.calendar_release(series, period, cal)
-        return (d, "MoSPI's release calendar") if d else (None, "no release rule for this month")
+        basis = {"wpi": "the WPI release calendar (the 14th at noon)", "nas": "the GDP release calendar (end of the second month)"}
+        return (d, basis.get(src, "MoSPI's release calendar")) if d else (None, "no release rule for this month")
 
     added = 0
     for key, g in rows.groupby("series"):

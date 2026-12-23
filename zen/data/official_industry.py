@@ -14,6 +14,15 @@ SOURCES KEPT, AS CHECKED ON 30 NOV 2026 (no login, no key, an ordinary HTTP clie
         the monthly press releases (archive_data/ici_press_release/IPR_<year>_<month>.pdf, one per month
         of data since Apr 2011), whose embargo line gives the release date.
 
+  WPI   the Wholesale Price Index, MoSPI's API (wpi/getWpiRecords): the index for all commodities and the food
+        index (the other major groups come with every item under them, 70 and more pages, and the API refuses so
+        many requests: 429 on 17 Dec 2026); base 2011-12 (Apr 2012 to Apr 2026) and base
+        2022-23 (from Apr 2023). The API gives the index only: growth over twelve months is the index against the
+        same month a year before in the same base, the way the WPI release states inflation (added 17 Dec 2026).
+  GDP   quarterly GDP growth over the same quarter a year before, at constant prices (real) and current prices
+        (nominal), MoSPI's API (nas/getNASData, indicator 22, the Current series); base 2011-12 and base 2022-23
+        (from 2023-24). MoSPI's own growth figures (added 17 Dec 2026).
+
   MoSPI's API states no terms on its page; MoSPI's and OEA's sites are Government of India sites
   published for reuse with the source acknowledged (GIGW, NDSAP). Every row carries its source URL.
 
@@ -27,6 +36,9 @@ RELEASE DATES (the day a figure became public; every release here is after NSE's
         Apr 2026 on 12 May 2026, Jun 2026 on 13 Jul 2026 (MoSPI's release calendar 2026-27).
   ICI   read from each month's press release: "embargoed ... till 5.00 PM today i.e. 29th November 2024"
         or "New Delhi, Dated: November 29th, 2024". A release the rules cannot read keeps no date.
+  WPI   the 14th of the next month at 12 noon, or the next working day: the one release here inside NSE's session.
+  GDP   the last working day of the second month after the quarter (Q1, Apr-Jun, at the end of August), 4 pm or
+        later.
   A working day is a weekday NSE traded (NSE's sessions stand in for the government's holidays, which
   they almost always match). Feb to Jun 2020 have no date: the lockdown moved and thinned those
   releases and the dates were not checked one by one.
@@ -131,6 +143,11 @@ SERIES = [Series(*a) for a in [
      {"2012": ("General", "General-Overall"), "2024": ("CPI (General)",)}),
     ("cpi_food", "CPI, food and beverages", "cpi", "Prices",
      {"2012": ("Food and Beverages", "Food and Beverages-Overall"), "2024": ("Food and beverages",)}),
+    *[(f"wpi_{k}", f"WPI, {lab}", "wpi", "Wholesale prices", {"2011-12": c11, "2022-23": c22})
+      for k, lab, c11, c22 in [("all", "all commodities", "1000000000", "1000000000"),
+                               ("food", "food index", "2000000000", "1400000000")]],
+    ("gdp_real", "GDP growth, real", "nas", "Growth", {"2011-12": "constant_price", "2022-23": "constant_price"}),
+    ("gdp_nominal", "GDP growth, nominal", "nas", "Growth", {"2011-12": "current_price", "2022-23": "current_price"}),
     *[(f"ici_{k}", f"Core industries, {lab}", "ici", "Core industries", {"2011-12": col11, "2022-23": col22})
       for k, lab, col11, col22 in [
           ("overall", "overall index", "overall", "overall"), ("coal", "coal", "coal", "coal"),
@@ -299,6 +316,62 @@ def fetch_cpi(session, base: str, years: list[int] | None = None, months: list[p
             raise ValueError(f"CPI {base} {m:%b %Y}: the first page has no All India general index")
         rows += got
     return cpi_points(rows, base, f"{MOSPI}{path}?base_year={base}")
+
+
+def wpi_points(rows: list[dict], series: str, base: str, url: str) -> pd.DataFrame:
+    """One WPI series of one base: the index by month, and its change over twelve months against the same base's
+    index a year before (in percent, two decimals). The API names the group column `majorgroup` in base 2011-12 and
+    `major_group` in 2022-23; only the group's own row (no group, sub-group or item) is kept."""
+    pts = {}
+    for r in rows:
+        if r.get("group") or r.get("item") or r.get("subgroup") or r.get("sub_group"):
+            continue
+        v = _f(r.get("index_value"))
+        if v is not None and str(r.get("base_year")) == base:
+            pts[_month_start(r["year"], r["month"])] = v
+    out = []
+    for p, v in sorted(pts.items()):
+        prev = pts.get(p - pd.DateOffset(years=1))
+        out.append({"series": series, "base": base, "period": p, "value": v,
+                    "yoy": round((v / prev - 1) * 100, 2) if prev else None, "unit": "index", "status": None, "source_url": url})
+    return _frame(out)
+
+
+def fetch_wpi(session, base: str) -> pd.DataFrame:
+    path, parts = "wpi/getWpiRecords", []
+    for s in SERIES:
+        if s.source == "wpi" and base in s.pick:
+            rows = mospi_rows(session, path, base_year=base, major_group_code=s.pick[base])
+            parts.append(wpi_points(rows, s.key, base, f"{MOSPI}{path}?base_year={base}&major_group_code={s.pick[base]}"))
+    parts = [p for p in parts if len(p)]
+    return pd.concat(parts, ignore_index=True) if parts else _frame([])
+
+
+QUARTER_START = {"Q1": 4, "Q2": 7, "Q3": 10, "Q4": 1}
+
+
+def gdp_points(rows: list[dict], base: str, url: str) -> pd.DataFrame:
+    """Quarterly GDP growth: each quarter dated by its first month (Q1 of 2026-27 is Apr 2026), real and nominal."""
+    out = []
+    for r in rows:
+        if str(r.get("base_year")) != base or str(r.get("frequency")) != "Quarterly" or r.get("quarter") not in QUARTER_START:
+            continue
+        y0 = int(str(r["year"])[:4])
+        m = QUARTER_START[r["quarter"]]
+        p = pd.Timestamp(y0 + (1 if m == 1 else 0), m, 1)
+        for s in SERIES:
+            if s.source == "nas" and base in s.pick:
+                g = _f(r.get(s.pick[base]))
+                if g is not None:
+                    out.append({"series": s.key, "base": base, "period": p, "value": None, "yoy": g, "unit": "growth",
+                                "status": None, "source_url": url})
+    return _frame(out)
+
+
+def fetch_gdp(session, base: str) -> pd.DataFrame:
+    path = "nas/getNASData"
+    rows = mospi_rows(session, path, base_year=base, series="Current", frequency_code="Quarterly", indicator_code="22")
+    return gdp_points(rows, base, f"{MOSPI}{path}?base_year={base}&series=Current&frequency_code=Quarterly&indicator_code=22")
 
 
 # --- the core industries workbooks (an .xlsx read with the standard library: zen has no Excel reader)
@@ -527,6 +600,12 @@ def calendar_release(series: str, period: pd.Timestamp, cal: Calendar) -> date |
             return CPI_MOVED[period]
         n = _next_month(period, 1)
         return cal.fwd(date(n.year, n.month, 12))
+    if src == "wpi":
+        n = _next_month(period, 1)
+        return cal.fwd(date(n.year, n.month, 14))
+    if src == "nas":
+        n = _next_month(period, 5)                       # the first day of the month after the release month
+        return cal.back(date(n.year, n.month, 1) - timedelta(days=1))
     return None
 
 
