@@ -1107,7 +1107,7 @@
 "face_value": 2.0,
 "isin": "INE574I01035",
 "listed": "2014-04-16",
-"series": "BE"
+"series": "EQ"
 },
 "ARDEE": {
 "face_value": 2.0,
@@ -2442,8 +2442,8 @@
 "series": "EQ"
 },
 "BOSCHLTD": {
-"face_value": 10.0,
-"isin": "INE323A01026",
+"face_value": 2.0,
+"isin": "INE323A01034",
 "listed": "2003-05-12",
 "series": "EQ"
 },
@@ -3729,7 +3729,7 @@
 "face_value": 10.0,
 "isin": "INE731U01028",
 "listed": "2021-10-18",
-"series": "EQ"
+"series": "BE"
 },
 "DISAQ": {
 "face_value": 10.0,
@@ -8505,7 +8505,7 @@
 "face_value": 2.0,
 "isin": "INE015D01022",
 "listed": "2008-01-08",
-"series": "EQ"
+"series": "BE"
 },
 "MANAKSTEEL": {
 "face_value": 1.0,
@@ -9177,7 +9177,7 @@
 "face_value": 10.0,
 "isin": "INE1WHW01011",
 "listed": "2026-12-09",
-"series": "BE"
+"series": "EQ"
 },
 "MONTECARLO": {
 "face_value": 10.0,
@@ -12917,6 +12917,12 @@
 "listed": "1996-05-22",
 "series": "EQ"
 },
+"SILLVERTON": {
+"face_value": 5.0,
+"isin": "INE1C2101020",
+"listed": "2026-12-23",
+"series": "EQ"
+},
 "SILVERTUC": {
 "face_value": 2.0,
 "isin": "INE625X01026",
@@ -13785,6 +13791,12 @@
 "face_value": 2.0,
 "isin": "INE040H01021",
 "listed": "2005-10-19",
+"series": "EQ"
+},
+"SVATANTRA": {
+"face_value": 10.0,
+"isin": "INE00MX01016",
+"listed": "2026-12-23",
 "series": "EQ"
 },
 "SVGLOBAL": {
