@@ -134,6 +134,16 @@ jobs:
         timeout-minutes: 10
         run: python -m jobs.update_macro
 
+      # India's economy and the world's (zen/data/economy.py): CPI divisions and groups and core CPI (computed from
+      # MoSPI's indices and weights), services, GVA by industry, the WPI tree and the labour survey from MoSPI; reserves,
+      # bank credit, deposits and M3 from RBI's Weekly Statistical Supplement; BIS effective exchange rates, the OECD
+      # leading indicators, the IMF's WEO, and US rates (H.15) and prices (BLS). Each value with its release date.
+      # Research data, read by no strategy. Two or three minutes. Never fatal.
+      - name: economy series
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python -m jobs.update_economy
+
       - name: commit new data
         run: |
           git config user.name  "zen-bot"
@@ -153,6 +163,7 @@ jobs:
           [ ! -d data/sme ] || git add data/sme
           [ ! -d data/industry ] || git add data/industry
           [ ! -d data/macro ] || git add data/macro
+          [ ! -d data/economy ] || git add data/economy
           [ ! -d data/bse_announcements ] || git add data/bse_announcements
           [ ! -f data/reference/bse_scrips.parquet ] || git add data/reference/bse_scrips.parquet
           git add data/reference/industry_nse.parquet
