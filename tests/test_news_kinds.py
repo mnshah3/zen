@@ -1,0 +1,103 @@
+"""News kinds by fixed word lists (zen/data/news_kinds.py), with headlines stored 24 Oct to 23 Dec 2026 and NSE subjects."""
+
+from __future__ import annotations
+
+import pytest
+
+from zen.data import news_kinds as nk
+
+HEADLINES = [
+    ("Fire at Oil India Ltd's intermediate tank farm in Assam's Dibrugarh kills 1", "accident"),
+    ("Maruti Suzuki shares dip as fire incident may hurt production by 35k units", "accident"),
+    ("Gas leak at ONGC well in Konaseema; initiates control operations", "accident"),
+    ("Intellect Design shares slip after company reports cyber incident affecting 'IT assets'", "accident"),
+    ("Ashok Leyland bags order for 124 blast-protected armoured vehicles", "orders"),
+    ("JSW Steel commissions new blast furnace at Vijayanagar", "capacity"),
+    ("J.C. Flowers files insolvency petition against debt-laden McLeod Russell for Rs 793-crore default", "distress"),
+    ("Sebi bars EKI Energy, MD Dabkara, others from market; imposes penalty", "regulation"),
+    ("ICICI Bank faces Rs 17.16 crore GST demand from West Bengal tax authorities", "regulation"),
+    ("ED attaches Rs 70-crore assets in Unitech case", "regulation"),
+    ("Marksans Pharma shares fall 3% after USFDA flags six observations at Goa facility", "regulation"),
+    ("Dr Reddy's proposed arthritis drug fails to secure USFDA approval", "regulation"),
+    ("Ion Exchange India bags Rs 199 crore order from Adani Power", "orders"),
+    ("BHEL bags order from government for 2 GW plant", "orders"),
+    ("Supreme Court agrees to hear JSW Steel's plea over iron ore valuation", "litigation"),
+    ("Go Digit General Insurance faces Rs 204 crore arbitration claim from Girnar Insurance Brokers", "litigation"),
+    ("KPI Green Energy Q2 net profit dips 21% to Rs 92 cr", "results"),
+    ("Jio Platforms profit zooms 14% on healthy user mix, digital play", "results"),
+    ("S&P cuts Tata Motors PV rating to BBB-; JLR to BB+ on cash burn", "rating"),
+    ("Sansera Engineering Block Deal: Promoters likely to sell 5.57% stake at Rs 5,300 floor price", "promoter"),
+    ("SAIL shares tank 5% as govt's Rs 4,279-crore OFS kicks off", "promoter"),
+    ("Zee Entertainment to buy 51% stake in White Fox Labs for Rs 27 crore", "mna"),
+    ("Sun Pharma completes $11.75 bn Organon buyout; focus shifts to integration", "mna"),
+    ("Belrise Industries arm to acquire Spanish aerospace group for Rs 899 crore in all-cash deal", "mna"),
+    ("LCC Projects shares jump 6% as JV bags Rs 728 crore Rajasthan irrigation project", "orders"),
+    ("Shakti Pumps bags Rs 472 crore order from Maharashtra Discom for 20,000 solar water pumps", "orders"),
+    ("TCS wins $1 billion deal from UK insurer", "orders"),
+    ("Sky Gold and Diamonds shareholders approve raising Rs 1,800 crore through QIP, other routes", "fundraise"),
+    ("Bajaj Finance issues 5.74 crore warrants to promoter for Rs 5,799 crore", "fundraise"),
+    ("Ramco Systems appoints Gayathri R as new CFO", "management"),
+    ("Noel Tata to step down as Voltas chairman, appointed Chairman Emeritus", "management"),
+    ("AM Naik, the L&T lifer who rose from junior engineer to chairman, dies at 84", "management"),
+    ("Trident approves Rs 4,650 crore expansion plan with new yarn plant and capacity addition", "capacity"),
+    ("BPCL commissions integrated lube blending plant, base oil terminal in Maha", "capacity"),
+    ("Dr Reddy's gets USFDA nod for biosimilars to treat bone complications in cancer patients", "approval"),
+    ("MobiKwik secures NBFC registration, aims to disburse Rs 5,000 crore worth loans over 3-4 years", "approval"),
+    ("Here's why Goldman Sachs downgraded Westlife Foodworld to 'Sell'; check target", "broker"),
+    ("Broker's call: Laurus Labs (Buy)", "broker"),
+    ("Auto stocks outperform; Eicher Motors hits new high; TaMo PV, M&M gain 2%", None),
+    ("Patanjali Foods declares Rs 1.25 per share interim dividend, sets December 11 as record date", "payout"),
+    ("Mphasis eyes double-digit FY27 growth on strong deal pipeline, AI demand", "outlook"),
+    ("NCL Industries approves Rs 595 cr solar-wind investment in Tamil Nadu, eyes cement plant in Odisha", "outlook"),
+    ("PB Fintech jumps 9% after recent rout, among top Nifty 500 gainers", None),
+]
+
+
+@pytest.mark.parametrize("title,want", HEADLINES)
+def test_a_headline_has_its_kind(title, want):
+    assert nk.headline(title) == want
+
+
+def test_the_economy_and_markets():
+    assert nk.macro("Brent crude jumps 4% as OPEC+ extends cuts") == "crude"
+    assert nk.macro("RBI keeps repo rate unchanged at 5.25%") == "rates"
+    assert nk.macro("Rupee slips to one-week low on dollar rally") == "rupee"
+    assert nk.macro("IMD sees normal monsoon, kharif sowing up 4%") == "monsoon"
+    assert nk.macro("GST Council cuts rates on 12 items") == "policy"
+    assert nk.macro("India's CPI inflation eases to 1.8% in November") == "economy"
+    assert nk.macro("Reliance Industries dissolves China-based subsidiary") is None
+
+
+FILINGS = [
+    ("Bagging/Receiving of orders/contracts: Larsen & Toubro has informed the Exchange about order win", None, "orders"),
+    ("Bagging orders/contract: XYZ Ltd bags order", None, "orders"),
+    ("Acquisition: Acquisition of 51% stake in White Fox Labs", None, "mna"),
+    ("Action(s) taken or orders passed: Penalty imposed by GST authority", None, "regulation"),
+    ("Pendency of Litigation(s)/dispute(s) or the outcome impacting the Company: Order of High Court", None, "litigation"),
+    ("Defaults on Payment of Interest/Principal: Delay in payment", None, "distress"),
+    ("Strikes/Lockouts/Disturbances: Strike at Manesar plant", None, "accident"),
+    ("Updates: Fire incident occurred at the Company's plant at Dahej", None, "accident"),
+    ("Updates: Fire safety audit completed at the plant", None, None),
+    ("Resignation: Resignation of Mr X as Chief Financial Officer", None, "management"),
+    ("Resignation: Resignation of Ms Y as Independent Director", None, None),
+    ("Change in Management: Appointment of Mr Z as Managing Director and CEO", None, "management"),
+    ("Resignation of Statutory Auditor: ABC & Co", None, "management"),
+    ("Issue of Securities: Fund raising by way of QIP", None, "fundraise"),
+    ("Capacity addition: Commissioning of new line", None, "capacity"),
+    ("Product launch: Launch of new SUV", None, "approval"),
+    ("News Verification: Clarification on news item", None, "query"),
+    ("Outcome of Board Meeting: Financial results for the quarter", "results", "results"),
+    ("Outcome of Board Meeting: Dividend", "routine", None),
+]
+
+
+@pytest.mark.parametrize("subject,category,want", FILINGS)
+def test_a_filing_has_its_kind(subject, category, want):
+    assert nk.filing(subject, category) == want
+
+
+def test_every_kind_has_a_label_and_material_kinds_are_kinds():
+    assert set(nk.MATERIAL) <= set(nk.KINDS)
+    assert all(k in nk.KINDS for k, _ in nk.HEADLINE + nk.MACRO_RULES)
+    assert set(nk.FILING.values()) <= set(nk.KINDS)
+    assert nk.label("orders") == "Order or contract" and nk.label(None) is None
