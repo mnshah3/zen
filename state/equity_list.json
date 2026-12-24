@@ -1061,6 +1061,12 @@
 "listed": "2026-08-17",
 "series": "EQ"
 },
+"APPLCONTNR": {
+"face_value": 10.0,
+"isin": "INE1HT701013",
+"listed": "2026-12-24",
+"series": "EQ"
+},
 "APTECHT": {
 "face_value": 10.0,
 "isin": "INE266F01018",
@@ -2193,7 +2199,7 @@
 "face_value": 10.0,
 "isin": "INE071A01013",
 "listed": "2006-09-27",
-"series": "BE"
+"series": "EQ"
 },
 "BIMETAL": {
 "face_value": 10.0,
@@ -2673,6 +2679,12 @@
 "face_value": 10.0,
 "isin": "INE752H01013",
 "listed": "2012-12-26",
+"series": "EQ"
+},
+"CARLINDIA": {
+"face_value": 1.0,
+"isin": "INE2PJK01022",
+"listed": "2026-12-24",
 "series": "EQ"
 },
 "CARRARO": {
@@ -3975,7 +3987,7 @@
 "face_value": 1.0,
 "isin": "INE432F01032",
 "listed": "2026-08-17",
-"series": "EQ"
+"series": "BE"
 },
 "ECLERX": {
 "face_value": 10.0,
@@ -5037,7 +5049,7 @@
 "face_value": 10.0,
 "isin": "INE540A01017",
 "listed": "1995-02-08",
-"series": "EQ"
+"series": "BE"
 },
 "GLOBAL": {
 "face_value": 2.0,
@@ -6021,6 +6033,12 @@
 "face_value": 10.0,
 "isin": "INE685T01010",
 "listed": "2026-08-24",
+"series": "EQ"
+},
+"HOTELPOLO": {
+"face_value": 2.0,
+"isin": "INE2HMM01011",
+"listed": "2026-12-24",
 "series": "EQ"
 },
 "HPAL": {
@@ -8763,7 +8781,7 @@
 "face_value": 10.0,
 "isin": "INE912H01013",
 "listed": "2010-01-11",
-"series": "EQ"
+"series": "BE"
 },
 "MCCHRLS-B": {
 "face_value": 10.0,
@@ -9003,7 +9021,7 @@
 "face_value": 2.0,
 "isin": "INE771A01026",
 "listed": "1999-04-28",
-"series": "EQ"
+"series": "BE"
 },
 "MITCON": {
 "face_value": 10.0,
@@ -14325,7 +14343,7 @@
 "face_value": 1.0,
 "isin": "INE388G01026",
 "listed": "2023-10-16",
-"series": "EQ"
+"series": "BE"
 },
 "TIERAMET": {
 "face_value": 2.0,
@@ -14799,6 +14817,12 @@
 "face_value": 10.0,
 "isin": "INE583D01011",
 "listed": "2021-08-11",
+"series": "EQ"
+},
+"UJINPHARMA": {
+"face_value": 10.0,
+"isin": "INE2J9C01014",
+"listed": "2026-12-24",
 "series": "EQ"
 },
 "UJJIVANSFB": {
