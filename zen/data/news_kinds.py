@@ -101,7 +101,9 @@ _OFFICERS = r"chairman|chairperson|founder|co-?founder|ceo|md|managing director|
 # a results date or schedule is no kind at all, not results and not the dividend it mentions (28 Dec 2026 audit: "Kotak
 # Mahindra Bank Q3 Results: Date, Time, Dividend News, Earnings Call Schedule And More")
 _SCHEDULE = re.compile(r"\b(?:results?|earnings)\b[^.;|]{0,60}\b(?:date|dates|schedule|calendar)\b|"
-                       r"\b(?:date|schedule)\b[^.;|]{0,30}\b(?:results?|earnings)\b", re.I)
+                       r"\b(?:date|schedule)\b[^.;|]{0,30}\b(?:results?|earnings)\b|"
+                       # "TCS to announce Q3 results on January 12, 2027" (the second draw of 30, 28 Dec 2026)
+                       r"\bto (?:announce|declare|report|consider) (?:its )?(?:q[1-4] )?(?:fy\s?\d{2,4} )?(?:results|earnings) on\b", re.I)
 _REPORTED = re.compile(r"\b(?:rises?|rose|falls?|fell|jumps?|drops?|beats?|miss(?:es|ed)?|surges?|declines?|grows?|grew|"
                        r"profit (?:up|down)|posts?|reports?)\b", re.I)
 
@@ -183,7 +185,7 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                r"\b(?:aaa|aa\+?|bbb-?|bb\+?)\b(?=[^.]{0,20}\brating\b)"),
     ("promoter", r"\bpromoters?\b[^.;|]{0,50}\b(?:buy|buys|bought|sell|sells|sold|offload\w*|pledg\w*|stake|hikes?|raises?|"
                  r"cuts?|trims?|ups|increases?|reduces?|creeping|divest\w*|exit\w*)\b|\bpledg(?:e|es|ed|ing)\b|"
-                 r"\b(?:block|bulk) deals?\b|\boffer for sale\b|\breclassif\w*|\bofs\b|\b(?:government|govt|centre)(?:'s)? [^.;|]{0,30}"
+                 r"\b(?:block|bulk) (?:deals?|window|trades?)\b|\bchange hands\b|\boffer for sale\b|\breclassif\w*|\bofs\b|\b(?:government|govt|centre)(?:'s)? [^.;|]{0,30}"
                  r"\b(?:sells?|divest\w*|dilut\w*|stake sale|ofs)\b"),
     ("orders", r"\b(?:bags?|bagged|bagging|wins?|won|secures?|secured|receives?|received|lands?|landed|awarded|gets?|bags)\b"
                r"[^.;|]{0,60}\b(?:orders?|contracts?|projects?|tenders?|letters? of (?:award|intent)|loa|work orders?|"
@@ -206,7 +208,7 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
     ("fundraise", r"\bqip\b|\brights issue\b|\bpreferential (?:issue|allotment)\b|\bfund ?rais\w*|\braises? [^.;|]{0,40}"
                   r"\b(?:crore|cr|bn|billion|million|mn|via|through|from)\b|\bncds?\b|\bdebentures?\b|\bbonds? (?:issue|sale)\b|"
                   r"\b(?:issue|sale) of bonds\b|(?<!from )(?<!over )(?<!above )(?<!below )(?<!since )(?<!its )\bipo\b(?! (?:price|level|high|low))|\bfpo\b|\banchor investors?\b|\bprivate placement\b|\bwarrants\b|"
-                  r"\bequity infusion\b|\bcapital infusion\b|\bfresh issue\b|\bterm loans?\b|\b(?:avails?|secures?|raises?) (?:a )?loan\b|"
+                  r"\bequity infusion\b|\bcapital infusion\b|\bfresh issue\b|\bterm loans?\b|\b(?:avails?|secures?|raises?) (?:a )?loan\b|\bloan agreement\b|"
                   r"\binvests? [^.;|]{0,30}\binto (?:its )?(?:[\w-]+ ){0,2}(?:arm|subsidiary|unit)\b"),
     ("management", r"\b(?:ceo|cfo|coo|cto|md|managing director|chairman|chairperson|chief executive|chief financial|"
                    r"whole-?time director|executive director|president|founder)\b[^.;|]{0,50}\b(?:resign\w*|quits?|steps? down|"
@@ -214,6 +216,8 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                    r"ousted|removed|to head|takes charge|joins|dies|passes away|demise)\b|\b(?:resigns?|resigned|steps? down|"
                    r"appointed|named|elevated|appoints|names) (?:as )?(?:new )?(?:ceo|cfo|md|chairman|chief|managing|president)\b|"
                    r"\bnew (?:ceo|cfo|md|chairman|chief executive|managing director)\b|\bsuccession\b|"
+                   r"\btop-level (?:exits?|resignations?|changes?|rejig)\b|\b(?:senior|top) (?:management|leadership) "
+                   r"(?:exits?|exodus|churn|rejig|changes?)\b|"
                    r"\b(?:takes? charge|appointed|named|elevated|joins) (?:\w+ ){0,6}as (?:the )?(?:new )?(?:ceo|cfo|md|chairman|"
                    r"managing director|chief)\b|"
                    r"\b(?:top|senior|key) (?:\w+ ){0,4}(?:executives?|officials?|management)\b[^.;|]{0,20}\b(?:retire\w*|resign\w*|"
@@ -226,7 +230,8 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                r"\btarget price\b|\bprice target\b|\b(?:upgrades?|downgrades?|upgraded|downgraded) (?:to|on|the|\w+ to)\b|"
                r"\binitiat\w* coverage\b|\b(?:buy|sell) (?:call|rating)\b|['‘’\"](?:buy|sell|hold|add|reduce)['‘’\"]|"
                r"\b(?:overweight|underweight)\b|\b(?:rated|rating|to|at|retains?|maintains?) ['\u2018\u2019\"]?(?:outperform|"
-               r"underperform)\b|\bbroker'?s'? call\b|\bearnings (?:upgrades?|downgrades?)\b"),
+               r"underperform)\b|\bbroker'?s'? call\b|\bearnings (?:upgrades?|downgrades?)\b|"
+               r"\b(?:top|preferred) (?:\w+ ){0,2}(?:picks?|bets?)\b|\b(?:cautious|bullish|bearish) on\b"),
     ("capacity", r"(?<!lending )(?<!borrowing )\bcapacity\b|\bexpansion (?:plans?|projects?|capex)\b|"
                  r"\b(?:₹|rs\.? ?)?[\d,.]+ (?:crore|cr) expansion\b|\b[\d,.]+ acres\b|\bland (?:parcel|allot\w*)\b|"
                  r"\b(?:adds?|opens?) (?:\w+ ){0,3}(?:cinemas?|screens?|stores?|outlets?|branches|hotels?|plants?)\b|"

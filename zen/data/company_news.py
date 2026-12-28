@@ -96,7 +96,15 @@ NOT_NEWS = re.compile(r"stock price, news, quote|share price (today|live)|share 
                       # ("Where Could Waaree Energies Share Price be in the Next 5 Years?")
                       r"|\bshare price\s*-\s*live\b|\bstock price (?:&|and) chart\b|\bcapital structure\b"
                       r"|\bresults 20\d\d\s*-\s*find\b|\bfind .{0,60}\bearnings results?\b"
-                      r"|\bshare price (?:be|target|forecast) (?:in|for) (?:the )?next \d+ years\b|\bwhere (?:could|will|would) .{0,60}\bshare price be\b", re.I)
+                      r"|\bshare price (?:be|target|forecast) (?:in|for) (?:the )?next \d+ years\b|\bwhere (?:could|will|would) .{0,60}\bshare price be\b"
+                      # 28 Dec 2026, the audit of 200 headlines: StockIQ's and Google Finance's pages for every stock, a page to
+                      # compare stocks, a startup database's funding page, a live price page, a comparison table
+                      r"|\b(?:trader|investor) analysis\s*\|\s*stockiq\b|\bstock price and news\s*[–-]\s*google finance\b"
+                      r"|^compare with\b|\bfunding rounds? (?:&|and) list of investors\b|\bshare/stock price live\b"
+                      r"|:\s*revenue, sales (?:&|and) profit 20\d\d\s*$", re.I)
+# a company whose whole name is also a given name: "Atul" followed by a surname is a person (28 Dec 2026: Atul Bora, Atul
+# Patel, Atul Sharma and the composers Ajay-Atul reached Atul Ltd's page)
+PERSON_NAMED = {"ATUL": re.compile(r"\bAtul\b(?! [A-Z][a-z]+\b)(?<![–-]Atul)|\bAtul (?:Ltd|Limited|Q[1-4]|Industries|Products)\b")}
 # text sent as UTF-8 and read as Windows-1252 somewhere on its way ("â‚¹2 Lakh" for "₹2 Lakh"), put back where it reads cleanly
 _MOJIBAKE = re.compile("[\u00c2\u00c3\u00e2][\u0080-\u00bf\u20ac\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u017d"
                        "\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u017e\u0178]")
@@ -207,6 +215,9 @@ def same_story(a: set, b: set) -> bool:
 def mentions(title: str, name: str, symbol: str) -> bool:
     """Whether a headline names the company: its name or a distinctive short form as one phrase,
     or its NSE symbol written in capitals as a whole word."""
+    sym = (symbol or "").upper()
+    if sym in PERSON_NAMED and not PERSON_NAMED[sym].search(title or ""):
+        return False
     t = _phrase(title)
     core = core_name(name)
     if _has(t, _phrase(core)):
@@ -214,7 +225,6 @@ def mentions(title: str, name: str, symbol: str) -> bool:
     short = _short_form(core)
     if short and _has(t, _phrase(short)):
         return True
-    sym = (symbol or "").upper()
     return len(sym) >= 3 and re.search(r"(?<![A-Za-z0-9])" + re.escape(sym) + r"(?![A-Za-z0-9])", title or "") is not None
 
 

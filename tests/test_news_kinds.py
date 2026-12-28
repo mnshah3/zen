@@ -204,3 +204,20 @@ AUDIT = [
 @pytest.mark.parametrize("title,want", AUDIT)
 def test_the_audit_of_200_unseen_headlines(title, want):
     assert nk.headline(title) == want
+
+
+
+# 28 Dec 2026: the second draw of 30 matched stories
+SECOND = [
+    ("Narayana Hrudayalaya share price tanks 13% on top-level exit; time to buy the dip or stay away?", "management"),
+    ("Syrma SGS shares worth ₹710 crore change hands in pre-open block window; Stock gains", "promoter"),
+    ("City Union Bank signs loan agreement with IFC for additional $60 million", "fundraise"),
+    ("Deven Choksey prefers defence stocks, sees growth in CDMO pharma; cautious on IIFL Finance", "broker"),
+    ("TCS to announce Q3 results on January 12, 2027; board to consider third interim dividend", None),
+    ("Allied Blenders, United Spirits among Karan Taurani's top AlcoBev picks; prefers spirits over beer", "broker"),
+]
+
+
+@pytest.mark.parametrize("title,want", SECOND)
+def test_the_second_draw_of_30(title, want):
+    assert nk.headline(title) == want

@@ -180,3 +180,20 @@ def test_data_pages_forms_and_price_guesses_are_not_news():
 def test_text_read_in_the_wrong_encoding_is_put_back():
     assert cn.unmangle("Sabarimala Devotees to Get \u00e2\u201a\u00b92 Lakh Life Insurance Cover") == "Sabarimala Devotees to Get \u20b92 Lakh Life Insurance Cover"
     assert cn.unmangle("Caf\u00e9 Coffee Day: \u20b9500 crore") == "Caf\u00e9 Coffee Day: \u20b9500 crore"
+
+
+
+def test_the_audit_of_28_dec_2026_drops_data_pages_and_people():
+    for t in ["Archean Chemical Trader Analysis | StockIQ", "Atam Valves Investor Analysis | StockIQ",
+              "Adani Power Ltd (ADANIPOWER: NSE) Stock price and news – Google Finance", "Compare with AXTEL INDUSTRIES",
+              "Ather Energy - 2026 Funding Rounds & List of Investors",
+              "One 97 Communications Ltd Share/Stock Price Live Today | The HinduBusinessLine",
+              "Ather Energy vs Ola Electric: Revenue, Sales & Profit 2026"]:
+        assert cn.NOT_NEWS.search(t), t
+    for t in ["Atul Bora Reaffirms AGP Commitment to Combating Illegal Infiltration", "Indore teacher Atul Patel paraded by police",
+              "Wonderful appoints Atul Sharma as Head of Marketing for India",
+              "The Year Music Went Multilingual as Vishal Mishra, Khesari Lal Yadav, Ajay–Atul and Noor Chahal Deliver Hits"]:
+        assert not cn.mentions(t, "Atul Ltd", "ATUL"), t
+    assert cn.mentions("Atul Q3 results: profit rises 20%", "Atul Ltd", "ATUL")
+    assert cn.mentions("Atul shares jump 8% on new plant", "Atul Ltd", "ATUL")
+    assert cn.mentions("Infosys shares rise", "Infosys Limited", "INFY")
