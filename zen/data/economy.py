@@ -85,6 +85,7 @@ from __future__ import annotations
 
 import io
 import logging
+import html
 import re
 import time
 from dataclasses import dataclass
@@ -512,7 +513,7 @@ def wss_tokens(html_text: str) -> list[str]:
     """The release as a list of cell and line texts, in page order."""
     s = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html_text, flags=re.S | re.I)
     s = re.sub(r"<[^>]+>", "|", s)
-    s = s.replace("&nbsp;", " ").replace("&amp;", "&")
+    s = html.unescape(s.replace("&nbsp;", " "))           # entities too: a minus may come as &#8211;
     return [t for t in (x.strip() for x in re.sub(r"\s+", " ", s).split("|")) if t]
 
 
@@ -562,19 +563,30 @@ def wss_points(html_text: str, released: date, url: str) -> pd.DataFrame:
         mult = 100.0 if re.search(r"Billion|Bn", head) else 1.0
         m = re.search(r"as on ([A-Za-z]+)\.? (\d{1,2}),? ?(\d{4})", head)
         scb_when = _date_words(*m.groups()) if m else None
+        def row(label):                                  # a label as printed, footnote marks aside ("7 Bank Credit*", Apr 2022)
+            j = next((k for k in range(i4, min(i4 + 120, len(tk))) if tk[k].lower().rstrip("*# ") == label.lower()), None)
+            return (j, _after(tk, j, 6)) if j is not None else (None, [])
+
         for label, key, growth in (("2.1 Aggregate Deposits", "scb_deposits", "2.1a Growth"), ("7 Bank Credit", "scb_credit", "7.1a Growth"),
                                    ("7a.2 Non-food credit", "scb_nonfood_credit", None)):
-            j = next((k for k in range(i4, min(i4 + 120, len(tk))) if tk[k].lower() == label.lower()), None)
+            j, v = row(label)
             if j is None:
                 continue
-            v = _after(tk, j, 6)
             yoy = None
             if growth:
                 g = next((k for k in range(j, min(j + 30, len(tk))) if tk[k].startswith(growth)), None)
                 gv = _after(tk, g, 5) if g is not None else []
                 yoy = gv[-1] if len(gv) == 5 else None
-            if v and v[0] is not None:                   # RBI prints no growth for non-food credit; none is made here
-                add(key, scb_when, v[0] * mult, yoy, "Rs crore", label.split(" ", 1)[1])
+            if not v or v[0] is None:                    # RBI prints no growth for non-food credit; none is made here
+                continue
+            level, name = v[0], label.split(" ", 1)[1]
+            if key == "scb_deposits":
+                # Deposits are demand plus time. Where the printed total does not add up to its own two parts (16 Aug
+                # 2019 printed 126,802.0 beside 1,315,924.0 and 11,364,264.0), the sum of the parts is kept, and said.
+                dem, tim = row("2.1.1 Demand")[1][:1], row("2.1.2 Time")[1][:1]
+                if dem and tim and dem[0] is not None and tim[0] is not None and abs(level - dem[0] - tim[0]) > 0.005 * (dem[0] + tim[0]):
+                    level, name = dem[0] + tim[0], "Aggregate Deposits, demand plus time (the printed total does not add up to them)"
+            add(key, scb_when, level * mult, yoy, "Rs crore", name)
     # 6. Money Stock: "M3 | Mar.31 level | current level | fortnight amt | % | ... | YoY amt | %"
     i6 = next((i for i, t in enumerate(tk) if re.match(r"6\.\s*Money Stock", t)), None)
     if i6 is not None:
@@ -599,14 +611,16 @@ def wss_points(html_text: str, released: date, url: str) -> pd.DataFrame:
 
 
 def wss_releases(titles: list[tuple]) -> list[tuple[date, int]]:
-    """(release date, prid) of the WSS extracts among RBI press release titles (date text, prid, title)."""
+    """(release date, prid) of the WSS extracts among RBI press release titles (date, prid, title): the date as RBI's
+    archive text ("Dec 25, 2026", the titles cache) or as a date (zen.data.macro.archive_month)."""
     out = []
     for d, prid, title in titles:
         if WSS_TITLE.search(re.sub(r"\s+", " ", str(title))):
             try:
-                out.append((datetime.strptime(str(d), "%b %d, %Y").date(), int(prid)))
+                day = datetime.strptime(d, "%b %d, %Y").date() if isinstance(d, str) else pd.Timestamp(d).date()
             except ValueError:
                 continue
+            out.append((day, int(prid)))
     return sorted(set(out))
 
 

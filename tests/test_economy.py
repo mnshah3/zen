@@ -162,11 +162,37 @@ def test_the_weekly_supplement_reserves_banks_and_money():
     assert old.loc["scb_credit", "period"] == pd.Timestamp(2016, 1, 8)
 
 
+WSS_2019 = """<table><tr><td>4. Scheduled Commercial Banks - Business in India</td></tr><tr><td>(&#8377; Crore)</td></tr>
+<tr><td>Outstanding</td><td>as on Aug. 16, 2019</td></tr>
+<tr><td>2.1 Aggregate Deposits</td><td>126,802.0</td><td>&#8211;64,381.0</td><td>85,119.0</td><td>106,427.2</td><td>882,739.9</td><td>1,169,030.6</td></tr>
+<tr><td>2.1a Growth (Per cent)</td><td>&#8211;0.5</td><td>0.7</td><td>0.8</td><td>8.3</td><td>10.2</td></tr>
+<tr><td>2.1.1 Demand</td><td>1,315,924.0</td><td>&#8211;8,123.0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>2.1.2 Time</td><td>11,364,264.0</td><td>&#8211;56,269.0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>7 Bank Credit*</td><td>9,682,964.0</td><td>&#8211;46,041.0</td><td>47,738.3</td><td>&#8211;88,758.4</td><td>992,024.9</td><td>1,009,800.8</td></tr>
+<tr><td>7.1a Growth (Per cent)</td><td>&#8211;0.5</td><td>0.5</td><td>&#8211;0.9</td><td>12.4</td><td>11.6</td></tr></table>
+<p>Weekly Statistical Supplement</p>"""
+
+
+def test_a_footnote_mark_and_a_total_that_does_not_add_up():
+    # 8 Apr 2022 to 2023 printed "7 Bank Credit*"; 16 Aug 2019 printed deposits of 126,802.0 beside demand 1,315,924.0
+    # and time 11,364,264.0: the sum of the parts is kept, and the status says so
+    p = ec.wss_points(WSS_2019, date(2019, 9, 6), "u").set_index("series")
+    assert (p.loc["scb_credit", "value"], p.loc["scb_credit", "yoy"]) == (9682964.0, 11.6)
+    assert p.loc["scb_deposits", "value"] == 1315924.0 + 11364264.0 and p.loc["scb_deposits", "yoy"] == 10.2
+    assert "does not add up" in p.loc["scb_deposits", "status"]
+    q = ec.wss_points(WSS_2026, date(2026, 12, 11), "u").set_index("series")
+    assert q.loc["scb_deposits", "status"] == "Aggregate Deposits"              # no parts printed: the total as printed
+
+
 def test_wss_releases_are_found_by_title():
     t = [("Dec 11, 2026", 64180, "Reserve Bank of India – Bulletin Weekly Statistical Supplement – Extract"),
          ("Dec 11, 2026", 64181, "Money Market Operations as on December 10, 2026"),
          ("Jan 30, 2004", 9696, "Reserve Bank of India – Bulletin\r\nWeekly Statistical Supplement – Extract")]
     assert ec.wss_releases(t) == [(date(2004, 1, 30), 9696), (date(2026, 12, 11), 64180)]
+    # the nightly run reads RBI's archive page, whose dates come as Timestamps (zen.data.macro.archive_rows)
+    a = [(pd.Timestamp(2026, 12, 25), 64256, "Reserve Bank of India – Bulletin Weekly Statistical Supplement – Extract"),
+         (pd.Timestamp(2026, 12, 28), 64264, "RBI releases ‘Statistical Tables Relating to Banks in India: 2025-26’")]
+    assert ec.wss_releases(a) == [(date(2026, 12, 25), 64256)]
 
 
 def test_mpc_schedule_and_the_next_releases():
