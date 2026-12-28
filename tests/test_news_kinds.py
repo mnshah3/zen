@@ -119,3 +119,88 @@ def test_the_hand_check_of_28_dec_2026():
     assert nk.headline("Meesho IPO opens today; price band Rs 105-111") == "fundraise"
     assert nk.headline("Tata Steel Q3 results: profit jumps 20%") == "results"
     assert nk.headline("Jefferies upgrades Infosys to buy, target Rs 2,000") == "broker"
+
+
+# 28 Dec 2026, the coordinator's review of 07e09ac: headline -> kind
+REVIEW = [
+    # a lender's NPA is its asset quality, never its own default
+    ("SBI Q2 results: gross NPA falls to 1.7%, net profit up 12%", "results"),
+    ("HDFC Bank asset quality improves, net NPA at 0.3%", "results"),
+    ("Canara Bank to sell NPA accounts worth Rs 2,000 crore", None),
+    ("Bajaj Finance shares fall on rising NPA worry", None),
+    # product recalls
+    ("Maruti recalls 10,000 cars", "recall"),
+    ("Dr Reddy's recalls drug in US", "recall"),
+    ("Fire risk prompts recall of 5,000 scooters by Ola Electric", "recall"),
+    ("Ratan Tata recalls early days at Tata Motors", None),
+    # a month's or a quarter's operating figures
+    ("Hero MotoCorp November sales rise 8%", "operations"),
+    ("Adani Ports cargo up 12% in November", "operations"),
+    ("Coal India production falls 3% in Nov", "operations"),
+    ("HDFC Bank Q3 business update: loans up 10%", "operations"),
+    ("Maruti may see production cut", None),
+    ("Hero MotoCorp Q3 results: profit up 12%", "results"),
+    # a court's approval of a deal is the deal's; a business split off is a deal, a share split a payout
+    ("Vedanta demerger gets NCLT approval", "mna"),
+    ("Tata Motors to split CV business", "mna"),
+    ("Stock split: Bosch to split shares 1:20", "payout"),
+    ("NCLAT dismisses appeal against Vedanta demerger", "litigation"),
+    # deaths at work, strikes, outages; a top officer's death is a management change
+    ("Employee dies at Tata Steel plant", "accident"),
+    ("IndiGo pilots strike work", "accident"),
+    ("Bharti Airtel network down for thousands of users", "accident"),
+    ("Founder of Infosys dies at 90", "management"),
+    # litigation's false hits
+    ("Sat deals: Titan launches new store", "approval"),
+    ("Zomato launches appeal for riders", "approval"),
+    ("Court of Wards store opens in Mumbai", None),
+    ("Supreme Court stays SEBI order on Adani", "litigation"),
+    ("Infosys files appeal against tax order", "litigation"),
+    ("Delhi HC asks Vedanta to respond", "litigation"),
+]
+
+
+@pytest.mark.parametrize("title,want", REVIEW)
+def test_the_review_of_28_dec_2026(title, want):
+    assert nk.headline(title) == want
+
+
+def test_recall_and_operations_are_kinds_with_labels_and_recall_is_material():
+    assert nk.KINDS["recall"] == "Product recall" and nk.KINDS["operations"] == "Monthly sales, volume or output"
+    assert "recall" in nk.MATERIAL and "operations" in nk.MATERIAL
+
+
+# 28 Dec 2026: read wrongly in the audit of 200 headlines dated after the rules were written (ledger news2.md)
+AUDIT = [
+    ("BOI halts fund transfers after cyber scare; SBI Life flags security event", "accident"),
+    ("AI cyberattacks pummel Indian banks; Axis Bank, Saraswat Co-operative report fresh incidents", "accident"),
+    ("Axis Bank Becomes Latest Target as AI-Driven Cyberattacks Hit Indian Lenders", "accident"),
+    ("Bank of India shares fall over 6% in two sessions; retail internet banking services remain suspended", "accident"),
+    ("Banks may tighten transaction security with OTPs as cyber fraud risks rise in 2027: IndusInd Bank", None),
+    ("Balaji Telefilms Firing Case: Accused in Ekta Kapoor's Office Shooting Injured in Police Encounter", None),
+    ("TCS Q3 results, dividend announcement date and time: Quarterly earnings schedule declared in exchange filing", None),
+    ("Kotak Mahindra Bank Q3 Results: Date, Time, Dividend News, Earnings Call Schedule And More", None),
+    ("Eighth pay panel is the next consumption trigger: Icra's Aditi Nayar", None),
+    ("Bondada Engineering shares jump 17% on ₹5,600 crore BharatNet project win", "orders"),
+    ("AZAD Engineering Extends GE Vernova Supply Agreement to 2032", "orders"),
+    ("Panacea Biotec shares surge 13% on ₹350 crore UNICEF vaccine supply arrangement", "orders"),
+    ("Bharat Forge-led consortium selected for India's indigenous fifth-generation fighter aircraft programme", "orders"),
+    ("Knowledge Marine retains 80% FY27 revenue growth guidance, expects ₹3,500 crore order book", "outlook"),
+    ("Aeroflex Industries shares surge 8% on ₹200.53 crore expansion plan", "capacity"),
+    ("InCred Holdings invests ₹350 crore into NBFC arm to boost lending capacity", "fundraise"),
+    ("Royal Enfield maker Eicher Motors invests ₹43 crore in Bounce as EV startup raises ₹225 crore", "mna"),
+    ("Anuh Pharma signs Rs. 25 crore term loan agreement with HDFC Bank", "fundraise"),
+    ("SEBI flags corporate governance lapse at Sundaram Clayton", "regulation"),
+    ("Waaree Energies Accused Of Tax Violations, Firm Refutes Charges", "regulation"),
+    ("Syrma SGS, Avalon Technologies Ride Strong Demand Wave; JPMorgan Flags Supply Bottlenecks", "broker"),
+    ("M&M, Hyundai, Ather Energy And Three More: Why Nomura Is Betting On These Six Auto Stocks Ahead Of December Auto Sales", "broker"),
+    ("IREDA crosses ₹1 lakh crore in loans outstanding as renewable energy financing expands", "operations"),
+    ("Who is Anil Soni? NTPC veteran takes charge of Group Company as CEO of Ayana Renewable Power", "management"),
+    ("Waaree Energies receives reclassification request from Waaree Semicon", "promoter"),
+    ("Hyundai Motor India's engineering arm gets 408 acres in Telangana", "capacity"),
+]
+
+
+@pytest.mark.parametrize("title,want", AUDIT)
+def test_the_audit_of_200_unseen_headlines(title, want):
+    assert nk.headline(title) == want
