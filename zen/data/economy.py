@@ -43,7 +43,8 @@ SOURCES KEPT, AS CHECKED ON 23 DEC 2026 (free, no login, no key, an ordinary HTT
             with RBI's year-on-year growth, fortnightly; broad money M3 (Rs crore) with RBI's year-on-year change.
             RBI's copyright policy: "may be reproduced accurately and without modification, subject to appropriate
             acknowledgement of the RBI as the source" (rbi.org.in/Scripts/Disclaimer.aspx). Figures are kept as printed
-            (Rs billion before 2017 times 100 is Rs crore).
+            (Rs billion before 2017 times 100 is Rs crore), with one exception said in its status: where a printed
+            deposits total does not add up to its own demand and time parts (16 Aug 2019), the sum of the parts.
             RBI's MPC meeting schedule for the year, from its own press release (MPC_SCHEDULE below).
   bis_eer   BIS effective exchange rates (stats.bis.org, WS_EER), India, broad basket, monthly: real (REER) and nominal
             (NEER), 2020 = 100. BIS: its statistics may be reproduced with the source cited.
