@@ -216,3 +216,16 @@ def test_search_results_need_a_business_word_and_an_agency_as_source_is_not_its_
     for t in ["Algoquant Fintech Share Price, Stock Price Today - NSE/BSE Live", "CEAT Ltd. Company & People | 500878",
               "533303 | BF Investment Ltd. Stock Overview (India: Bombay)", "Dhanlaxmi Bank Managing Director & CEO Recruitment 2026 – Apply Online"]:
         assert cn.NOT_NEWS.search(t), t
+
+
+
+def test_the_client_of_another_companys_order_is_not_its_story():
+    assert not cn.mentions("Dilip Buildcon bags ₹579 crore EPC order from NBCC for Srinagar township project", "NBCC (India) Limited", "NBCC")
+    assert cn.mentions("Dilip Buildcon bags ₹579 crore EPC order from NBCC for Srinagar township project", "Dilip Buildcon Limited", "DBL")
+    assert not cn.mentions("ONGC Awards ₹1,200 Crore Contract to Deep Industries", "Oil and Natural Gas Corporation Limited", "ONGC")
+    assert cn.mentions("ONGC Awards ₹1,200 Crore Contract to Deep Industries", "Deep Industries Limited", "DEEPINDS")
+    assert not cn.mentions("NBCC India bags ₹207 crore orders from HAL, Mizoram government", "Hindustan Aeronautics Limited", "HAL")
+    assert cn.mentions("NBCC India bags ₹207 crore orders from HAL, Mizoram government", "NBCC (India) Limited", "NBCC")
+    assert cn.mentions("NBCC signs Mizoram deal for disaster-resilient projects, bags ₹207-crore orders", "NBCC (India) Limited", "NBCC")
+    assert cn.mentions("HAL Q3 results: profit rises from a year earlier", "Hindustan Aeronautics Limited", "HAL")
+    assert cn.mentions("Tata Power wins awards for its green projects", "Tata Power Company Limited", "TATAPOWER")

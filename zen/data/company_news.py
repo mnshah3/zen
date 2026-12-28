@@ -237,9 +237,37 @@ def same_story(a: set, b: set) -> bool:
     return n >= 3 and n / min(len(a), len(b)) >= 0.5
 
 
+# a company named only as the client of another's order is not the story's company: "Dilip Buildcon bags ₹579 crore EPC order
+# from NBCC", "ONGC awards ₹1,200 crore contract to Deep Industries" are the contractor's (28 Dec 2026, the Fundamental view's
+# check). The client's part: after the order words, "from X" or "by X" to the next comma; before "awards ... contract ... to".
+_ORDER_WIN = re.compile(r"\b(?:bags?|bagged|wins?|won|secures?|secured|receives?|received|gets?|got|lands?|landed|grabs?|bags)\b"
+                        r"[^|:;]{0,80}?\b(?:orders?|contracts?|projects?|works?|loa|letters? of (?:award|intent)|deals?|tenders?|mandates?)\b", re.I)
+_CLIENT = re.compile(r"\b(?:from|by)\s+[^,|:;()]+", re.I)
+_AWARDS = re.compile(r"^(.*?)\b(?:awards?|awarded|gives?)\b(?=[^|:;]{0,60}\b(?:orders?|contracts?|projects?|works?|deals?)\b[^|:;]{0,60}\bto\b)", re.I)
+
+
+def without_client(title: str) -> str:
+    """The headline without the part that names an order's client (see _ORDER_WIN), or the headline as it is."""
+    t = title or ""
+    m = _AWARDS.search(t)
+    if m and m.group(1).strip():
+        t = t[m.end(1):]
+    w = _ORDER_WIN.search(t)
+    if w:
+        t = t[:w.end()] + _CLIENT.sub(" ", t[w.end():])
+    return t
+
+
 def mentions(title: str, name: str, symbol: str) -> bool:
     """Whether a headline names the company: its name or a distinctive short form as one phrase,
-    or its NSE symbol written in capitals as a whole word."""
+    or its NSE symbol written in capitals as a whole word; not where it is named only as the client of another's order."""
+    rest = without_client(title)
+    if rest != (title or "") and not _mentions(rest, name, symbol):
+        return False
+    return _mentions(title, name, symbol)
+
+
+def _mentions(title: str, name: str, symbol: str) -> bool:
     sym = (symbol or "").upper()
     if sym in PERSON_NAMED and not PERSON_NAMED[sym].search(title or ""):
         return False
