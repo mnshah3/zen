@@ -187,7 +187,8 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                  r"cuts?|trims?|ups|increases?|reduces?|creeping|divest\w*|exit\w*)\b|\bpledg(?:e|es|ed|ing)\b|"
                  r"\b(?:block|bulk) (?:deals?|window|trades?)\b|\bchange hands\b|\boffer for sale\b|\breclassif\w*|\bofs\b|\b(?:government|govt|centre)(?:'s)? [^.;|]{0,30}"
                  r"\b(?:sells?|divest\w*|dilut\w*|stake sale|ofs)\b"),
-    ("orders", r"\b(?:bags?|bagged|bagging|wins?|won|secures?|secured|receives?|received|lands?|landed|awarded|gets?|bags)\b"
+    ("orders", r"^(?!.*\b(?:wins?|won|bags?|bagged|receives?|received|gets?) (?:\w+ ){0,3}awards?\b)(?:.*?)(?:"
+               r"\bawards? (?:[^;|]{0,40} )?(?:contracts?|orders?|projects?)\b[^;|]{0,30}\bto\b|\b(?:bags?|bagged|bagging|wins?|won|secures?|secured|receives?|received|lands?|landed|awarded|gets?|bags)\b"
                r"[^.;|]{0,60}\b(?:orders?|contracts?|projects?|tenders?|letters? of (?:award|intent)|loa|loi|work orders?|"
                r"mandates?|deals?)\b|\border(?:s)? (?:worth|win|wins|inflow|from)\b|\b(?:project|contract|order|tender)s? wins?\b|"
                r"\b(?:supply|personal care|long-term|multi-year|commercial|licensing|distribution|offtake|manufacturing) "
@@ -195,8 +196,8 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                r"\blowest bid\b|\bsigns? (?:a )?(?:\d+-year |multi-year |long-term )?(?:agreement|contract|deal|pact) with\b|"
                r"\b(?:selected|shortlisted|chosen) (?:for|as|to)\b[^.;|]{0,60}\b(?:programme|program|project|contract|order|"
                r"tender|partner)\b|\bletters? of (?:award|intent)\b|"
-               r"\b(?:l1|lowest) bidder\b|\bemerges? (?:as )?(?:the )?(?:l1|lowest bidder)\b"),
-    ("mna", r"\bacquir\w*|\bacquisition\b|\btakeover\b|\bmerger\b|\bmerg(?:e|es|ed|ing)\b|\bamalgamat\w*|\bdemerg\w*|"
+               r"\b(?:l1|lowest) bidder\b|\bemerges? (?:as )?(?:the )?(?:l1|lowest bidder)\b)"),
+    ("mna", r"^(?!.*\bfund ?rais(?:e|es|ing)\b)(?:.*?)(?:\bacquir\w*|\bacquisition\b|\btakeover\b|\bmerger\b|\bmerg(?:e|es|ed|ing)\b|\bamalgamat\w*|\bdemerg\w*|"
             r"\bspin-?off\b|\bhive[- ]off\b|\bdivest\w*|"
             r"\bsplit (?:its |the |off )?(?:[\w-]+ ){0,2}(?:business(?:es)?|units?|arms?|divisions?|operations|verticals?|segments?)\b|"
             r"\b(?:business|company|corporate) split\b|\bstake (?:sale|purchase|buy|acquisition)\b|"
@@ -205,7 +206,7 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
             r"\binvests? (?:₹|rs\.? ?|\$|usd ?)?[\d,.]+ (?:crore|cr|mn|million|bn|billion) in\b|\bjoins? hands with\b|"
             r"\b(?:higher|larger|bigger|controlling|majority) stake\b|\b(?:forms?|sets? up|signs?|enters?(?: into)?|announces?|creates?|"
             r"establish\w*|floats?) (?:a |an )?(?:\w+ )?(?:joint venture|jv)\b|\bjoint venture (?:with|agreement|pact)\b|\bsale of (?:its )?(?:unit|business|division|"
-            r"arm|subsidiary|plant|brand)\b|\bto sell (?:its )?(?:unit|business|division|arm|subsidiary|stake|brand)\b"),
+            r"arm|subsidiary|plant|brand)\b|\bto sell (?:its )?(?:unit|business|division|arm|subsidiary|stake|brand)\b)"),
     ("fundraise", r"\bqip\b|\brights issue\b|\bpreferential (?:issue|allotment)\b|\bfund ?rais\w*|\braises? [^.;|]{0,40}"
                   r"\b(?:crore|cr|bn|billion|million|mn|via|through|from)\b|\bncds?\b|\bdebentures?\b|\bbonds? (?:issue|sale)\b|"
                   r"\b(?:issue|sale) of bonds\b|(?<!from )(?<!over )(?<!above )(?<!below )(?<!since )(?<!its )\bipo\b(?! (?:price|level|high|low))|\bfpo\b|\banchor investors?\b|\bprivate placement\b|\bwarrants\b|"

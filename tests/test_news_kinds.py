@@ -240,6 +240,10 @@ HELDOUT = [
     ("Dhanlaxmi Bank hunts for CEO with 'resolution skills, emotional intelligence'", "management"),
     ("Affordable HFCs better placed to benefit from rising interest rates: Crisil", None),
     ("City Union Bank signs loan agreement with IFC for additional $60 million", "fundraise"),
+    ("ONGC Awards Rs. 2.08 bn Gas Contract to Deep Industries", "orders"),
+    ("BLS International plans fresh fundraise to fuel global acquisition push", "fundraise"),
+    ("Tata Power wins awards for its green projects", None),
+    ("Infosys to acquire Versent for $150 million", "mna"),
 ]
 
 
