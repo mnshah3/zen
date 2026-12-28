@@ -723,7 +723,7 @@
 "face_value": 10.0,
 "isin": "INE773I01017",
 "listed": "2008-11-06",
-"series": "BE"
+"series": "EQ"
 },
 "ALKEM": {
 "face_value": 2.0,
@@ -759,7 +759,7 @@
 "face_value": 1.0,
 "isin": "INE326B01035",
 "listed": "2008-06-16",
-"series": "BE"
+"series": "EQ"
 },
 "ALOKINDS": {
 "face_value": 1.0,
@@ -911,6 +911,12 @@
 "listed": "2008-05-21",
 "series": "EQ"
 },
+"ANJALILAB": {
+"face_value": 5.0,
+"isin": "INE1L8901028",
+"listed": "2026-12-28",
+"series": "EQ"
+},
 "ANKITMETAL": {
 "face_value": 10.0,
 "isin": "INE106I01010",
@@ -1059,6 +1065,12 @@
 "face_value": 10.0,
 "isin": "INE217S01014",
 "listed": "2026-08-17",
+"series": "EQ"
+},
+"APPLCONTNR": {
+"face_value": 10.0,
+"isin": "INE1HT701013",
+"listed": "2026-12-24",
 "series": "EQ"
 },
 "APTECHT": {
@@ -1419,7 +1431,7 @@
 "face_value": 2.0,
 "isin": "INE0ALR01029",
 "listed": "2023-05-12",
-"series": "EQ"
+"series": "BE"
 },
 "ATAM": {
 "face_value": 10.0,
@@ -2081,6 +2093,12 @@
 "listed": "2007-05-03",
 "series": "EQ"
 },
+"BGLOBAL": {
+"face_value": 10.0,
+"isin": "INE224M01013",
+"listed": "2011-07-28",
+"series": "BZ"
+},
 "BGRENERGY": {
 "face_value": 10.0,
 "isin": "INE661I01014",
@@ -2193,7 +2211,7 @@
 "face_value": 10.0,
 "isin": "INE071A01013",
 "listed": "2006-09-27",
-"series": "BE"
+"series": "EQ"
 },
 "BIMETAL": {
 "face_value": 10.0,
@@ -2379,7 +2397,7 @@
 "face_value": 2.0,
 "isin": "INE338D01028",
 "listed": "2011-08-22",
-"series": "BE"
+"series": "EQ"
 },
 "BOHRAIND": {
 "face_value": 10.0,
@@ -2591,6 +2609,12 @@
 "listed": "2000-06-28",
 "series": "EQ"
 },
+"CAMLIN-RE1": {
+"face_value": 1.0,
+"isin": "INE052I20024",
+"listed": "2026-12-28",
+"series": "BE"
+},
 "CAMLINFINE": {
 "face_value": 1.0,
 "isin": "INE052I01032",
@@ -2673,6 +2697,12 @@
 "face_value": 10.0,
 "isin": "INE752H01013",
 "listed": "2012-12-26",
+"series": "EQ"
+},
+"CARLINDIA": {
+"face_value": 1.0,
+"isin": "INE2PJK01022",
+"listed": "2026-12-24",
 "series": "EQ"
 },
 "CARRARO": {
@@ -2806,6 +2836,12 @@
 "isin": "INE739E01017",
 "listed": "2007-11-02",
 "series": "EQ"
+},
+"CEREBRAINT": {
+"face_value": 10.0,
+"isin": "INE345B01019",
+"listed": "2013-06-26",
+"series": "BZ"
 },
 "CESC": {
 "face_value": 1.0,
@@ -2981,6 +3017,12 @@
 "listed": "2021-05-12",
 "series": "EQ"
 },
+"CMICABLES": {
+"face_value": 10.0,
+"isin": "INE981B01011",
+"listed": "2016-11-29",
+"series": "BZ"
+},
 "CMLL": {
 "face_value": 10.0,
 "isin": "INE11XY01018",
@@ -3129,7 +3171,7 @@
 "face_value": 10.0,
 "isin": "INE792I01017",
 "listed": "2008-02-13",
-"series": "BE"
+"series": "EQ"
 },
 "COROMANDEL": {
 "face_value": 1.0,
@@ -3975,7 +4017,7 @@
 "face_value": 1.0,
 "isin": "INE432F01032",
 "listed": "2026-08-17",
-"series": "EQ"
+"series": "BE"
 },
 "ECLERX": {
 "face_value": 10.0,
@@ -4006,6 +4048,12 @@
 "isin": "INE532F01054",
 "listed": "2007-12-12",
 "series": "EQ"
+},
+"EDUCOMP": {
+"face_value": 2.0,
+"isin": "INE216H01027",
+"listed": "2006-01-13",
+"series": "BZ"
 },
 "EFCIL": {
 "face_value": 2.0,
@@ -5037,7 +5085,7 @@
 "face_value": 10.0,
 "isin": "INE540A01017",
 "listed": "1995-02-08",
-"series": "EQ"
+"series": "BE"
 },
 "GLOBAL": {
 "face_value": 2.0,
@@ -6023,6 +6071,12 @@
 "listed": "2026-08-24",
 "series": "EQ"
 },
+"HOTELPOLO": {
+"face_value": 2.0,
+"isin": "INE2HMM01011",
+"listed": "2026-12-24",
+"series": "EQ"
+},
 "HPAL": {
 "face_value": 2.0,
 "isin": "INE0GSL01024",
@@ -6741,7 +6795,7 @@
 "face_value": 10.0,
 "isin": "INE566K01011",
 "listed": "2010-04-12",
-"series": "BE"
+"series": "EQ"
 },
 "ISGEC": {
 "face_value": 1.0,
@@ -8009,6 +8063,12 @@
 "listed": "2007-03-16",
 "series": "EQ"
 },
+"LASA": {
+"face_value": 10.0,
+"isin": "INE670X01014",
+"listed": "2017-09-21",
+"series": "BE"
+},
 "LASERPOWER": {
 "face_value": 5.0,
 "isin": "INE17IR01028",
@@ -8601,7 +8661,7 @@
 "face_value": 2.0,
 "isin": "INE867A01022",
 "listed": "2006-09-14",
-"series": "BE"
+"series": "EQ"
 },
 "MANYAVAR": {
 "face_value": 1.0,
@@ -8763,7 +8823,7 @@
 "face_value": 10.0,
 "isin": "INE912H01013",
 "listed": "2010-01-11",
-"series": "EQ"
+"series": "BE"
 },
 "MCCHRLS-B": {
 "face_value": 10.0,
@@ -9003,7 +9063,7 @@
 "face_value": 2.0,
 "isin": "INE771A01026",
 "listed": "1999-04-28",
-"series": "EQ"
+"series": "BE"
 },
 "MITCON": {
 "face_value": 10.0,
@@ -9015,6 +9075,12 @@
 "face_value": 10.0,
 "isin": "INE317V01016",
 "listed": "2026-11-25",
+"series": "EQ"
+},
+"MITTAL": {
+"face_value": 10.0,
+"isin": "INE997Y01035",
+"listed": "2020-04-29",
 "series": "EQ"
 },
 "MKEXIM": {
@@ -11321,6 +11387,12 @@
 "listed": "2007-03-16",
 "series": "BE"
 },
+"RAJVIR": {
+"face_value": 10.0,
+"isin": "INE011H01014",
+"listed": "2005-09-20",
+"series": "BZ"
+},
 "RALLIS": {
 "face_value": 1.0,
 "isin": "INE613A01020",
@@ -12395,6 +12467,12 @@
 "listed": "2026-08-17",
 "series": "EQ"
 },
+"SELMC": {
+"face_value": 10.0,
+"isin": "INE105I01020",
+"listed": "2021-10-26",
+"series": "BZ"
+},
 "SEMAC": {
 "face_value": 10.0,
 "isin": "INE617A01013",
@@ -13024,6 +13102,12 @@
 "isin": "INE2J8701016",
 "listed": "2025-12-05",
 "series": "EQ"
+},
+"SKIL": {
+"face_value": 10.0,
+"isin": "INE429F01012",
+"listed": "1996-10-09",
+"series": "BZ"
 },
 "SKIPPER": {
 "face_value": 1.0,
@@ -14325,13 +14409,13 @@
 "face_value": 1.0,
 "isin": "INE388G01026",
 "listed": "2023-10-16",
-"series": "EQ"
+"series": "BE"
 },
 "TIERAMET": {
 "face_value": 2.0,
 "isin": "INE2S5801018",
 "listed": "2026-12-11",
-"series": "BE"
+"series": "EQ"
 },
 "TIGERLOGS": {
 "face_value": 1.0,
@@ -14355,7 +14439,7 @@
 "face_value": 10.0,
 "isin": "INE440L01017",
 "listed": "2011-10-14",
-"series": "BE"
+"series": "EQ"
 },
 "TIKONA": {
 "face_value": 4.0,
@@ -14745,7 +14829,7 @@
 "face_value": 10.0,
 "isin": "INE139B01016",
 "listed": "1995-09-13",
-"series": "BE"
+"series": "EQ"
 },
 "UCOBANK": {
 "face_value": 10.0,
@@ -14799,6 +14883,12 @@
 "face_value": 10.0,
 "isin": "INE583D01011",
 "listed": "2021-08-11",
+"series": "EQ"
+},
+"UJINPHARMA": {
+"face_value": 10.0,
+"isin": "INE2J9C01014",
+"listed": "2026-12-24",
 "series": "EQ"
 },
 "UJJIVANSFB": {
@@ -14902,6 +14992,12 @@
 "isin": "INE458F01011",
 "listed": "2015-01-28",
 "series": "EQ"
+},
+"UNIVAFOODS": {
+"face_value": 10.0,
+"isin": "INE275F01019",
+"listed": "1996-04-03",
+"series": "BE"
 },
 "UNIVASTU": {
 "face_value": 10.0,
@@ -15369,7 +15465,7 @@
 "face_value": 2.0,
 "isin": "INE392A01021",
 "listed": "1996-08-28",
-"series": "BE"
+"series": "EQ"
 },
 "VISHAL": {
 "face_value": 5.0,
@@ -15592,6 +15688,12 @@
 "isin": "INE107F01022",
 "listed": "2007-01-29",
 "series": "EQ"
+},
+"WARDINMOBI": {
+"face_value": 1.0,
+"isin": "INE945P01024",
+"listed": "2026-08-17",
+"series": "BZ"
 },
 "WATERBASE": {
 "face_value": 10.0,
