@@ -165,3 +165,18 @@ def test_two_stories_that_share_only_common_words_stay_apart():
     a = cn._words("Alembic Pharma gets FDA nod for Riociguat tablets", "Alembic")
     b = cn._words("Lupin, Alembic get FDA nod for depression drug", "Alembic")
     assert not cn.same_story(a, b)
+
+
+def test_data_pages_forms_and_price_guesses_are_not_news():
+    for t in ["LIC Share Price - Live NSE: LICI Stock Price & Chart",
+              "Life Insurance Corporation of India Capital Structure: Equity, Debt, and Shareholding Pattern",
+              "Waaree Energies Q2 Results 2026 - Find Waaree Energies Q2 Earnings Result",
+              "Where Could Waaree Energies Share Price be in the Next 5 Years?"]:
+        assert cn.NOT_NEWS.search(t), t
+    for t in ["Waaree Energies Q2 results: net profit doubles to Rs 1,000 crore", "LIC share price falls 3% after Q2 numbers"]:
+        assert not cn.NOT_NEWS.search(t), t
+
+
+def test_text_read_in_the_wrong_encoding_is_put_back():
+    assert cn.unmangle("Sabarimala Devotees to Get \u00e2\u201a\u00b92 Lakh Life Insurance Cover") == "Sabarimala Devotees to Get \u20b92 Lakh Life Insurance Cover"
+    assert cn.unmangle("Caf\u00e9 Coffee Day: \u20b9500 crore") == "Caf\u00e9 Coffee Day: \u20b9500 crore"

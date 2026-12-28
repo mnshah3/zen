@@ -89,7 +89,27 @@ NOT_NEWS = re.compile(r"stock price, news, quote|share price (today|live)|share 
                       r"|\bphotos in india\b|\b(image|photo)s? gallery\b|\bwallpapers?\b"
                       # a page a program writes for every stock (23 Dec 2026: "Sun Pharma Share Price Highlights: Sun Pharma Stock
                       # Price History", about 40 a month in Mint's feed)
-                      r"|\bshare price highlights\b|\bstock price history\b", re.I)
+                      r"|\bshare price highlights\b|\bstock price history\b"
+                      # 28 Dec 2026, from the owner's held and followed names: data pages ("LIC Share Price - Live NSE: LICI Stock
+                      # Price & Chart", "... Capital Structure: Equity, Debt, and Shareholding Pattern"), a results page that is a
+                      # form ("Waaree Energies Q2 Results 2026 - Find Waaree Energies Q2 Earnings Result") and price guesses
+                      # ("Where Could Waaree Energies Share Price be in the Next 5 Years?")
+                      r"|\bshare price\s*-\s*live\b|\bstock price (?:&|and) chart\b|\bcapital structure\b"
+                      r"|\bresults 20\d\d\s*-\s*find\b|\bfind .{0,60}\bearnings results?\b"
+                      r"|\bshare price (?:be|target|forecast) (?:in|for) (?:the )?next \d+ years\b|\bwhere (?:could|will|would) .{0,60}\bshare price be\b", re.I)
+# text sent as UTF-8 and read as Windows-1252 somewhere on its way ("â‚¹2 Lakh" for "₹2 Lakh"), put back where it reads cleanly
+_MOJIBAKE = re.compile("[\u00c2\u00c3\u00e2][\u0080-\u00bf\u20ac\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u017d"
+                       "\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u017e\u0178]")
+
+
+def unmangle(text: str) -> str:
+    """Text whose UTF-8 was read as Windows-1252, decoded again; anything else unchanged."""
+    if not text or not _MOJIBAKE.search(text):
+        return text
+    try:
+        return text.encode("cp1252").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return text
 # outlets that publish machine-written notes on each day's price move or a rating model's output
 BOT_SOURCES = {"ad hoc news", "marketsmojo", "univest",
                # 23 Dec 2026, the outlets the search brought to the owner's held and followed names in the week to 22 Dec:
@@ -218,7 +238,7 @@ def headlines(name: str, symbol: str, days: int = 7, limit: int = 6, timeout: in
     for e in feed.entries or []:
         raw = (e.get("title") or "").strip()
         src = ((e.get("source") or {}).get("title") or "").strip()
-        title = raw[: -len(src) - 3].strip() if src and raw.endswith(" - " + src) else raw
+        title = unmangle(raw[: -len(src) - 3].strip() if src and raw.endswith(" - " + src) else raw)
         if (not title or _bad_source(src) or not english(title) or NOT_NEWS.search(title) or TICKER.search(title)
                 or (len(title.split()) <= CAPTION_WORDS and CAPTION.search(title)) or _catalogue_entry(title, src)
                 or not mentions(title, name, symbol)):
