@@ -197,3 +197,22 @@ def test_the_audit_of_28_dec_2026_drops_data_pages_and_people():
     assert cn.mentions("Atul Q3 results: profit rises 20%", "Atul Ltd", "ATUL")
     assert cn.mentions("Atul shares jump 8% on new plant", "Atul Ltd", "ATUL")
     assert cn.mentions("Infosys shares rise", "Infosys Limited", "INFY")
+
+
+
+def test_search_results_need_a_business_word_and_an_agency_as_source_is_not_its_news():
+    for t in ["Blue Star Donuts Closes Four Portland Shops After 14 Years", "Blue Star vs UP Country Lions match preview",
+              "Amazon's Black Box", "Wicklow Cheviot Sheep Owners Association elects officers at well-attended AGM"]:
+        assert not cn.BUSINESS.search(t), t
+    for t in ["Broker's Call: Coromandel International (Buy)", "Waaree Energies receives reclassification request from Waaree Semicon",
+              "PVR INOX, LuLu add two Kerala cinemas", "Anant Raj gets regulatory nod to proceed with data centre restructuring process",
+              "Blue Star Q3 results: profit rises 12%", "Better AI Stock for 2027: Black Box vs Netweb Technologies"]:
+        assert cn.BUSINESS.search(t), t
+    for t in ["OMC margins to rebound to $17-21 a barrel next fiscal after plunging to $1-2 this year: Crisil",
+              "NTPC Green Energy Gets Crisil AAA/Stable Rating for ₹5,000 Crore NCDs, Existing Debt Ratings Reaffirmed",
+              "Housing Finance Companies' Profitability Seen At 2% In FY28: Crisil", "Aditya Birla Sun Life CRISIL-IBX Financial Services Index Fund"]:
+        assert not cn.mentions(t, "CRISIL Limited", "CRISIL") or cn.NOT_NEWS.search(t), t
+    assert cn.mentions("Crisil Q3 results: net profit rises 9%", "CRISIL Limited", "CRISIL")
+    for t in ["Algoquant Fintech Share Price, Stock Price Today - NSE/BSE Live", "CEAT Ltd. Company & People | 500878",
+              "533303 | BF Investment Ltd. Stock Overview (India: Bombay)", "Dhanlaxmi Bank Managing Director & CEO Recruitment 2026 – Apply Online"]:
+        assert cn.NOT_NEWS.search(t), t

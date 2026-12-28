@@ -139,7 +139,7 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                    r"\bpenalt(?:y|ies)\b|\bfined\b|\bshow[- ]cause\b|\btax demand\b|\bgst demand\b|\bwarning letter\b|"
                    r"\bform 483\b|\bimport alert\b|\bofficial action indicated\b|\bOAI\b|\bcomplete response letter\b|"
                    r"\bfails? to (?:secure|get|win|receive) [^.;|]{0,30}\b(?:approval|nod|clearance)\b|"
-                   r"\b(?:tax|gst|customs) (?:violations?|evasion)\b|\baccused of\b|"
+                   r"\b(?:tax|gst|customs) (?:violations?|evasion)\b|(?<!against )(?<!against a )\b(?:tax|gst|customs) orders?\b|\baccused of\b|"
                    r"\b(?:price band|circuit (?:limit|filter)) (?:cut|revis\w*|reduc\w*|lowered)\b"),
     # 28 Dec 2026 (the review): SAT only in capitals ("Sat deals"), an appeal only to a court, a tribunal or against an
     # order ("launches appeal for riders"), a court only as one ("Court of Wards"); a court's approval of a merger or a
@@ -157,7 +157,7 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                    r"\bfiles? (?:an )?appeal\b|\bsettlements? with (?:the )?(?:centre|govt|government|sebi|regulator|lenders)\b)"),
     # 28 Dec 2026 (the review): a month's or a quarter's operating figures, before results ("Hero MotoCorp November sales
     # rise 8%", "Adani Ports cargo up 12% in November", "Coal India production falls 3% in Nov")
-    ("operations", rf"^(?!.*\bahead of\b)(?:.*\b{_MONTH}\b[^.;|]{{0,40}}\b{_FIGURES}\b|.*\b{_FIGURES}\b[^.;|]{{0,40}}\b(?:in|for|during) {_MONTH}\b)|"
+    ("operations", rf"^(?!.*\b(?:ahead of|net sales|consolidated|standalone)\b)(?:.*\b{_MONTH}\b[^.;|]{{0,40}}\b{_FIGURES}\b|.*\b{_FIGURES}\b[^.;|]{{0,40}}\b(?:in|for|during) {_MONTH}\b)|"
                    r"\bsales volumes? (?:grows?|grew|rises?|rose|up|jumps?|falls?|fell|declines?|down)\b|"
                    r"\bcross(?:es|ed)? ₹?[\d,.]+ (?:lakh )?(?:crore|cr) (?:in |of )?(?:loans?|aum|deposits?|advances|disbursements?|"
                    r"sales|revenue|premiums?)\b|"
@@ -174,13 +174,13 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                 r"\b(?:revenue|sales|income) (?:rises|falls|grows|jumps|drops|up|down|surges|declines|dips|climbs)\b|"
                 r"\bnet loss\b|\bloss (?:widens|narrows)\b|\bswings? to (?:a )?(?:profit|loss)\b|\btopline\b|\bbottomline\b|"
                 r"\b(?:beats?|miss(?:es)?) (?:street )?(?:estimates|expectations)\b|"
-                r"\basset quality (?:improves|improved|worsens|worsened|deteriorates|stable|steady|eases)\b|"
+                r"\bnet sales\b|\basset quality (?:improves|improved|worsens|worsened|deteriorates|stable|steady|eases)\b|"
                 r"\b(?:gross|net) npas? (?:at|falls?|rises?|declines?|improves?|eases?|up|down|of|dips?|drops?)\b)"),
     # an agency named for its view of the economy is no rating action ("...: Icra's Aditi Nayar", 28 Dec 2026 audit)
     ("rating", r"\b(?:crisil|icra|care ratings|careedge|care edge|india ratings|ind-?ra|fitch|moody'?s|s&p|acuite|brickwork|"
-               r"infomerics)\b[^.;|]{0,60}\b(?:upgrad\w*|downgrad\w*|reaffirm\w*|assign\w*|rat(?:es|ed|ing|ings)|outlook|"
+               r"infomerics)\b[^.;|]{0,60}\b(?:upgrad\w*|downgrad\w*|reaffirm\w*|assign\w*|rat(?:ed|ing|ings)|outlook|"
                r"revis\w*|places?|watch|withdraw\w*|cuts?|raises?)\b|"
-               r"\b(?:upgrad\w*|downgrad\w*|reaffirm\w*|assign\w*|rat(?:es|ed|ing)|revis\w*)\b[^.;|]{0,40}\b(?:crisil|icra|"
+               r"\b(?:upgrad\w*|downgrad\w*|reaffirm\w*|assign\w*|rat(?:ed|ing)|revis\w*)\b[^.;|]{0,40}\b(?:crisil|icra|"
                r"care ratings|careedge|india ratings|ind-?ra|fitch|moody'?s|s&p|acuite|brickwork|infomerics)\b|\bcredit rating\b|\b(?:rating|outlook) (?:upgrade|downgrade|revis\w*|reaffirm\w*|cut|raised)\b|"
                r"\b(?:aaa|aa\+?|bbb-?|bb\+?)\b(?=[^.]{0,20}\brating\b)"),
     ("promoter", r"\bpromoters?\b[^.;|]{0,50}\b(?:buy|buys|bought|sell|sells|sold|offload\w*|pledg\w*|stake|hikes?|raises?|"
@@ -188,10 +188,11 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                  r"\b(?:block|bulk) (?:deals?|window|trades?)\b|\bchange hands\b|\boffer for sale\b|\breclassif\w*|\bofs\b|\b(?:government|govt|centre)(?:'s)? [^.;|]{0,30}"
                  r"\b(?:sells?|divest\w*|dilut\w*|stake sale|ofs)\b"),
     ("orders", r"\b(?:bags?|bagged|bagging|wins?|won|secures?|secured|receives?|received|lands?|landed|awarded|gets?|bags)\b"
-               r"[^.;|]{0,60}\b(?:orders?|contracts?|projects?|tenders?|letters? of (?:award|intent)|loa|work orders?|"
+               r"[^.;|]{0,60}\b(?:orders?|contracts?|projects?|tenders?|letters? of (?:award|intent)|loa|loi|work orders?|"
                r"mandates?|deals?)\b|\border(?:s)? (?:worth|win|wins|inflow|from)\b|\b(?:project|contract|order|tender)s? wins?\b|"
                r"\b(?:supply|personal care|long-term|multi-year|commercial|licensing|distribution|offtake|manufacturing) "
                r"(?:deal|agreement|contract|arrangement|pact)s?\b|\b(?:extends?|renews?) [^.;|]{0,40}\b(?:agreement|contract|deal|pact)\b|"
+               r"\blowest bid\b|\bsigns? (?:a )?(?:\d+-year |multi-year |long-term )?(?:agreement|contract|deal|pact) with\b|"
                r"\b(?:selected|shortlisted|chosen) (?:for|as|to)\b[^.;|]{0,60}\b(?:programme|program|project|contract|order|"
                r"tender|partner)\b|\bletters? of (?:award|intent)\b|"
                r"\b(?:l1|lowest) bidder\b|\bemerges? (?:as )?(?:the )?(?:l1|lowest bidder)\b"),
@@ -208,7 +209,7 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
     ("fundraise", r"\bqip\b|\brights issue\b|\bpreferential (?:issue|allotment)\b|\bfund ?rais\w*|\braises? [^.;|]{0,40}"
                   r"\b(?:crore|cr|bn|billion|million|mn|via|through|from)\b|\bncds?\b|\bdebentures?\b|\bbonds? (?:issue|sale)\b|"
                   r"\b(?:issue|sale) of bonds\b|(?<!from )(?<!over )(?<!above )(?<!below )(?<!since )(?<!its )\bipo\b(?! (?:price|level|high|low))|\bfpo\b|\banchor investors?\b|\bprivate placement\b|\bwarrants\b|"
-                  r"\bequity infusion\b|\bcapital infusion\b|\bfresh issue\b|\bterm loans?\b|\b(?:avails?|secures?|raises?) (?:a )?loan\b|\bloan agreement\b|"
+                  r"\bequity infusion\b|\bcapital infusion\b|\bfresh issue\b|\bissues? (?:₹|rs\.? ?)?[\d,.]+ (?:crore|cr) (?:in |of |worth )?(?:securities|shares|bonds|ncds|debentures)\b|\bterm loans?\b|\b(?:avails?|secures?|raises?) (?:a )?loan\b|\bloan agreement\b|"
                   r"\binvests? [^.;|]{0,30}\binto (?:its )?(?:[\w-]+ ){0,2}(?:arm|subsidiary|unit)\b"),
     ("management", r"\b(?:ceo|cfo|coo|cto|md|managing director|chairman|chairperson|chief executive|chief financial|"
                    r"whole-?time director|executive director|president|founder)\b[^.;|]{0,50}\b(?:resign\w*|quits?|steps? down|"
@@ -216,6 +217,9 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                    r"ousted|removed|to head|takes charge|joins|dies|passes away|demise)\b|\b(?:resigns?|resigned|steps? down|"
                    r"appointed|named|elevated|appoints|names) (?:as )?(?:new )?(?:ceo|cfo|md|chairman|chief|managing|president)\b|"
                    r"\bnew (?:ceo|cfo|md|chairman|chief executive|managing director)\b|\bsuccession\b|"
+                   r"\b(?:names|appoints|appointed|named|elevates|ropes in|hires)\b (?:[\w.]+ ){0,4}as (?:its |the )?(?:new )?(?:ceo|cfo|md|"
+                   r"cmd|chairman|chief|managing director|president)\b|\b(?:wants?|needs?|seeks?|hunts? for|searches for|looks? for) "
+                   r"(?:a )?new (?:ceo|cfo|md|cmd|chairman|chief)\b|\bhunts? for (?:a )?(?:ceo|cfo|md|cmd|chairman|chief)\b|"
                    r"\btop-level (?:exits?|resignations?|changes?|rejig)\b|\b(?:senior|top) (?:management|leadership) "
                    r"(?:exits?|exodus|churn|rejig|changes?)\b|"
                    r"\b(?:takes? charge|appointed|named|elevated|joins) (?:\w+ ){0,6}as (?:the )?(?:new )?(?:ceo|cfo|md|chairman|"
@@ -235,6 +239,7 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
     ("capacity", r"(?<!lending )(?<!borrowing )\bcapacity\b|\bexpansion (?:plans?|projects?|capex)\b|"
                  r"\b(?:₹|rs\.? ?)?[\d,.]+ (?:crore|cr) expansion\b|\b[\d,.]+ acres\b|\bland (?:parcel|allot\w*)\b|"
                  r"\b(?:adds?|opens?) (?:\w+ ){0,3}(?:cinemas?|screens?|stores?|outlets?|branches|hotels?|plants?)\b|"
+                 r"\b(?:add|adds|adding) [\d,.]+ (?:lakh )?sq ?ft\b|"
                  r"\b(?:plants?|facilit(?:y|ies)|data cent(?:re|er)s?|factor(?:y|ies))\b[^.;|]{0,40}\binvestment\b|"
                  r"\bnew (?:[\w-]+ )?(?:plant|unit|facility|factory)\b|\bcapex\b|\bcommission(?:s|ed|ing) (?:a |the |its |new )?(?:[\w-]+ ){0,3}(?:plant|unit|facility|"
                  r"line|capacity|project|terminal|mill|furnace|kiln|refinery|store|hospital)\b|\bcommercial (?:production|"
@@ -249,9 +254,9 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                  r"trai|dgca|nclt|government|cabinet)\b[^.;|]{0,30}\b(?:nod|approv\w*|clears?|allows?|permits?)\b|\banda\b|"
                  r"\blaunch(?:es|ed)?\b|\bunveils?\b|\bintroduces?\b|\brolls? out\b|"
                  r"\b(?:govt|government|centre|ministry|regulator) (?:extends?|relaxes?|eases?)\b"),
-    ("payout", r"\bdividends?\b|\bbonus (?:issue|shares?)\b|\bstock split\b|\bsplit\b|\bbuy-?back\b|\brecord date\b|"
+    ("payout", r"^(?!.*\bname chang\w*)(?:.*\bdividends?\b)|\bbonus (?:issue|shares?)\b|\bstock split\b|\bsplit\b|\bbuy-?back\b|\brecord date\b|"
                r"\bex-(?:dividend|date|bonus|split)\b"),
-    ("outlook", r"\border book\b|\bgrowth (?:catalysts?|drivers?|plans?|outlook)\b|\bdrive\w* (?:\w+ ){0,3}growth\b|\bguidance\b|\btargets?\b|\baims?\b|\beyes\b|\bplans?\b|\bexpects?\b|\boutlook\b|\bforecasts?\b|"
+    ("outlook", r"\border book\b|\bgrowth (?:catalysts?|drivers?|plans?|outlook)\b|\bdrive\w* (?:[\w'-]+ ){0,3}growth\b|\bguidance\b|\btargets?\b|\baims?\b|\beyes\b|\bplans?\b|\bexpects?\b|\boutlook\b|\bforecasts?\b|"
                 r"\broadmap\b|\bby fy ?\d{2}\b|\bvision 20\d\d\b"),
 ]]
 MACRO_RULES: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [

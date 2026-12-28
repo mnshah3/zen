@@ -101,7 +101,32 @@ NOT_NEWS = re.compile(r"stock price, news, quote|share price (today|live)|share 
                       # compare stocks, a startup database's funding page, a live price page, a comparison table
                       r"|\b(?:trader|investor) analysis\s*\|\s*stockiq\b|\bstock price and news\s*[–-]\s*google finance\b"
                       r"|^compare with\b|\bfunding rounds? (?:&|and) list of investors\b|\bshare/stock price live\b"
-                      r"|:\s*revenue, sales (?:&|and) profit 20\d\d\s*$", re.I)
+                      r"|:\s*revenue, sales (?:&|and) profit 20\d\d\s*$"
+                      # 28 Dec 2026, the held-out check: more pages written for every stock, index fund names, job adverts
+                      r"|\bshare price, stock price today\b|\bstock overview \((?:india|bom|nse)|\b(?:financials|company & people) \|\s*\d{6}\b"
+                      r"|\bcorporate actions: latest updates\b|\bstock pdf\b|\btarget share price\b|\bshare price forecast\b"
+                      r"|\brecruitment 20\d\d\b|\bapply online\b|\bcrisil[- ]ibx\b|\bindex fund\b", re.I)
+# a rating agency named as the source of a rating of another company or of a forecast is not news about the agency, unless the
+# headline is about its own results or shares (as zen_portfolios/news_index.py's _AS_SOURCE; 28 Dec 2026: 10 of 11 Crisil items)
+_AGENCY_SOURCE = re.compile(
+    r"^(?!.*\b(?:q[1-4]|quarter|results?|net profit|revenue|dividend|share price|shares|stock|buyback|ceo|chief executive)\b)"
+    r".*(?:\b(?:upgrade[sd]?|downgrade[sd]?|reaffirm\w*|assign\w*|ratings?|rated|outlook|says|said|expects?|estimates?|"
+    r"projects?|sees|seen|pegs?|forecasts?|according to|report|survey|study|analysis|research|likely|aaa|aa\+?|aa-)\b"
+    r"|:\s*(?:crisil|icra|care\s?(?:edge)?(?: ratings)?)(?:['’]s [\w .]+)?\s*(?:\|.*)?$)", re.I | re.S)
+SOURCE_ONLY = {"CRISIL", "ICRA", "CARERATING"}
+# a name the world uses for other things (Blue Star donuts and ships, a black box, Cheviot sheep, The Archies) is the
+# company's only in a headline with a business or market word: a search by name returns the world's news (28 Dec 2026,
+# held-out check: 26 of 134 such items). Applied to the search results only, never to the business feeds.
+BUSINESS = re.compile(
+    r"₹|\brs\.?\s?\d|\$\s?\d|\b(?:crore|cr|lakh|bn|billion|million|mn)\b|\b(?:nse|bse|sensex|nifty|sebi|rbi|nclt|gst|ipo|qip|ofs|ncds?)\b|"
+    r"\b(?:shares?|stocks?|ltd|limited|q[1-4]|fy\s?'?\d{2}|h[12]fy\d{2}|results?|profit|revenue|earnings|ebitda|margins?|dividend|"
+    r"buyback|ceo|cfo|md|cmd|chairman|board|directors?|promoter|stake|acqui\w+|merger|demerger|orders?|contracts?|deal|tenders?|"
+    r"bids?|plants?|capacity|capex|launch\w*|units?|subsidiary|wos|arm|india|indian|tax|penalty|raids?|court|tribunal|ratings?|"
+    r"broker\w*|analysts?|coverage|target|upside|investors?|markets?|sales|exports?|customers?|employees|workers|company|firm|"
+    r"group|fund\s?rais\w*|raises?|invest\w*|expan\w*|growth|business|agreement|partner\w*|ties? up|joint venture|jv|nod|"
+    r"approv\w*|reclassif\w*|incorporat\w*|trading window|cyber\w*|outage|recall\w*|fire|strike|insolvency|default|loans?|"
+    r"bank|nbfc|aum|demat|policy|govt|government|centre|ministry|tariffs?|demand|enforcement|operations|cinemas?|stores?|"
+    r"eyes|falls?|rises?|jumps?|surges?|tanks?|slumps?|gains?|crash\w*|rall(?:y|ies)|plunges?|soars?)\b", re.I)
 # a company whose whole name is also a given name: "Atul" followed by a surname is a person (28 Dec 2026: Atul Bora, Atul
 # Patel, Atul Sharma and the composers Ajay-Atul reached Atul Ltd's page)
 PERSON_NAMED = {"ATUL": re.compile(r"\bAtul\b(?! [A-Z][a-z]+\b)(?<![–-]Atul)|\bAtul (?:Ltd|Limited|Q[1-4]|Industries|Products)\b")}
@@ -218,6 +243,8 @@ def mentions(title: str, name: str, symbol: str) -> bool:
     sym = (symbol or "").upper()
     if sym in PERSON_NAMED and not PERSON_NAMED[sym].search(title or ""):
         return False
+    if sym in SOURCE_ONLY and _AGENCY_SOURCE.search(title or ""):
+        return False
     t = _phrase(title)
     core = core_name(name)
     if _has(t, _phrase(core)):
@@ -251,7 +278,7 @@ def headlines(name: str, symbol: str, days: int = 7, limit: int = 6, timeout: in
         title = unmangle(raw[: -len(src) - 3].strip() if src and raw.endswith(" - " + src) else raw)
         if (not title or _bad_source(src) or not english(title) or NOT_NEWS.search(title) or TICKER.search(title)
                 or (len(title.split()) <= CAPTION_WORDS and CAPTION.search(title)) or _catalogue_entry(title, src)
-                or not mentions(title, name, symbol)):
+                or not mentions(title, name, symbol) or not BUSINESS.search(title)):
             continue
         k = _key(title)
         if k in seen:

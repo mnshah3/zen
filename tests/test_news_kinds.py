@@ -221,3 +221,28 @@ SECOND = [
 @pytest.mark.parametrize("title,want", SECOND)
 def test_the_second_draw_of_30(title, want):
     assert nk.headline(title) == want
+
+
+
+# 28 Dec 2026: read wrongly in the held-out check (134 search results for 120 companies the audit did not use)
+HELDOUT = [
+    ("Dev Accelerator to invest ₹25 crore to add 70,419 sq ft workspace in Bengaluru", "capacity"),
+    ("Data Patterns, Bharat Forge, BEML: Defence stocks gain after securing lowest bid for AMCA stealth fighter jet", "orders"),
+    ("Cholamandalam Investment and Finance Company issues ₹5,000 crore in securities", "fundraise"),
+    ("Birlasoft names Madhavan H as Chief Executive Officer & Managing Director", "management"),
+    ("Anthem Biosciences CEO Ajay Bhardwaj says supply chain shifts to drive long-term growth", "outlook"),
+    ("Zaggle Prepaid signs 3-year agreement with Dabur India to provide Zaggle Zoyer platform", "orders"),
+    ("BF Utilities Consolidated September 2026 Net Sales at Rs 269.73 crore, up 16.45% Y-o-Y", "results"),
+    ("DEE Development Engineers receives INR 50 crore pipe supply LoI from BHEL", "orders"),
+    ("High dividend paying stock: Maharashtra Scooters name changed; check new scrip symbol on NSE", None),
+    ("Ambuja Cements to contest GST orders exceeding ₹102 crore", "regulation"),
+    ("Dhanlaxmi Bank wants new CMD", "management"),
+    ("Dhanlaxmi Bank hunts for CEO with 'resolution skills, emotional intelligence'", "management"),
+    ("Affordable HFCs better placed to benefit from rising interest rates: Crisil", None),
+    ("City Union Bank signs loan agreement with IFC for additional $60 million", "fundraise"),
+]
+
+
+@pytest.mark.parametrize("title,want", HELDOUT)
+def test_the_heldout_check(title, want):
+    assert nk.headline(title) == want
