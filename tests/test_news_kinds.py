@@ -7,6 +7,8 @@ import pytest
 from zen.data import news_kinds as nk
 
 HEADLINES = [
+    ("BPCL has significant 're-rating' potential despite capex pressure; Jefferies projects 28% upside", "broker"),   # 28 Dec 2026
+    ("Morgan Stanley picks up 1% stake in Zomato", "mna"),
     ("Fire at Oil India Ltd's intermediate tank farm in Assam's Dibrugarh kills 1", "accident"),
     ("Maruti Suzuki shares dip as fire incident may hurt production by 35k units", "accident"),
     ("Gas leak at ONGC well in Konaseema; initiates control operations", "accident"),

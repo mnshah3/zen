@@ -17,13 +17,13 @@ capacity, and a downgrade by Moody's is a rating action before it is a broker's 
   results     a quarter's or a year's figures
   rating      a credit rating agency's action (CRISIL, ICRA, CARE, India Ratings, Fitch, Moody's, S&P ...)
   promoter    the promoter's buying, selling or pledging, a block or bulk deal, an offer for sale
-  mna         an acquisition, a merger or demerger, a stake bought or sold, an open offer, a joint venture, a delisting
   orders      an order, a contract, a project or a tender won
+  mna         an acquisition, a merger or demerger, a stake bought or sold, an open offer, a joint venture, a delisting
   fundraise   a QIP, a rights or preferential issue, bonds or NCDs, an IPO of the company or a unit
   management  a chief executive, managing director, finance head or chairman appointed, leaving or dying
+  broker      a brokerage's rating or target price
   capacity    a plant commissioned, capacity added, capital spending
   approval    an approval, a licence or a product launch
-  broker      a brokerage's rating or target price
   payout      a dividend, a bonus, a split, a buyback
   outlook     the company's own targets, guidance or plans
 
@@ -129,6 +129,14 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                    r"ousted|removed|to head|takes charge|joins|dies|passes away|demise)\b|\b(?:resigns?|resigned|steps? down|"
                    r"appointed|named|elevated|appoints|names) (?:as )?(?:new )?(?:ceo|cfo|md|chairman|chief|managing|president)\b|"
                    r"\bnew (?:ceo|cfo|md|chairman|chief executive|managing director)\b|\bsuccession\b"),
+    # a broker's call before capacity and approval (28 Dec 2026: "...potential despite capex pressure; Jefferies projects 28%
+    # upside" read as capacity)
+    ("broker", rf"\b(?:{_BROKERS})\b[^.;|]{{0,60}}\b(?:buy|sell|hold|target|upgrades?|downgrades?|upside|downside|rating|"
+               r"neutral|add|reduce|accumulate|overweight|underweight|outperform|underperform|initiat\w*|coverage|picks?)\b|"
+               r"\btarget price\b|\bprice target\b|\b(?:upgrades?|downgrades?|upgraded|downgraded) (?:to|on|the|\w+ to)\b|"
+               r"\binitiat\w* coverage\b|\b(?:buy|sell) (?:call|rating)\b|['‘’\"](?:buy|sell|hold|add|reduce)['‘’\"]|"
+               r"\b(?:overweight|underweight)\b|\b(?:rated|rating|to|at|retains?|maintains?) ['\u2018\u2019\"]?(?:outperform|"
+               r"underperform)\b|\bbroker'?s'? call\b"),
     ("capacity", r"\bcapacity\b|\bcapex\b|\bcommission(?:s|ed|ing) (?:a |the |its |new )?(?:[\w-]+ ){0,3}(?:plant|unit|facility|"
                  r"line|capacity|project|terminal|mill|furnace|kiln|refinery|store|hospital)\b|\bcommercial (?:production|"
                  r"operations)\b|\bgreenfield\b|\bbrownfield\b|\bsets? up (?:a |its )?(?:new )?(?:plant|unit|facility|factory)\b|"
@@ -140,12 +148,6 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                  r"\b(?:nod|approval|clearance) (?:for|from|to)\b|\b(?:usfda|us ?fda|fda|dcgi|cdsco|ema|mhra|who|sebi|rbi|cci|irdai|"
                  r"trai|dgca|nclt|government|cabinet)\b[^.;|]{0,30}\b(?:nod|approv\w*|clears?|allows?|permits?)\b|\banda\b|"
                  r"\blaunch(?:es|ed)?\b|\bunveils?\b|\bintroduces?\b|\brolls? out\b"),
-    ("broker", rf"\b(?:{_BROKERS})\b[^.;|]{{0,60}}\b(?:buy|sell|hold|target|upgrades?|downgrades?|upside|downside|rating|"
-               r"neutral|add|reduce|accumulate|overweight|underweight|outperform|underperform|initiat\w*|coverage|picks?)\b|"
-               r"\btarget price\b|\bprice target\b|\b(?:upgrades?|downgrades?|upgraded|downgraded) (?:to|on|the|\w+ to)\b|"
-               r"\binitiat\w* coverage\b|\b(?:buy|sell) (?:call|rating)\b|['‘’\"](?:buy|sell|hold|add|reduce)['‘’\"]|"
-               r"\b(?:overweight|underweight)\b|\b(?:rated|rating|to|at|retains?|maintains?) ['\u2018\u2019\"]?(?:outperform|"
-               r"underperform)\b|\bbroker'?s'? call\b"),
     ("payout", r"\bdividends?\b|\bbonus (?:issue|shares?)\b|\bstock split\b|\bsplit\b|\bbuy-?back\b|\brecord date\b|"
                r"\bex-(?:dividend|date|bonus|split)\b"),
     ("outlook", r"\bguidance\b|\btargets?\b|\baims?\b|\beyes\b|\bplans?\b|\bexpects?\b|\boutlook\b|\bforecasts?\b|"
