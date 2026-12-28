@@ -239,11 +239,14 @@ def same_story(a: set, b: set) -> bool:
 
 # a company named only as the client of another's order is not the story's company: "Dilip Buildcon bags ₹579 crore EPC order
 # from NBCC", "ONGC awards ₹1,200 crore contract to Deep Industries" are the contractor's (28 Dec 2026, the Fundamental view's
-# check). The client's part: after the order words, "from X" or "by X" to the next comma; before "awards ... contract ... to".
+# check). The client's part: after the order words, "from X" or "by X" to the next comma; before "awards ... contract ... to" or "declares ... lowest bidder".
 _ORDER_WIN = re.compile(r"\b(?:bags?|bagged|wins?|won|secures?|secured|receives?|received|gets?|got|lands?|landed|grabs?|bags)\b"
                         r"[^|:;]{0,80}?\b(?:orders?|contracts?|projects?|works?|loa|letters? of (?:award|intent)|deals?|tenders?|mandates?)\b", re.I)
 _CLIENT = re.compile(r"\b(?:from|by)\s+[^,|:;()]+", re.I)
-_AWARDS = re.compile(r"^(.*?)\b(?:awards?|awarded|gives?)\b(?=[^|:;]{0,60}\b(?:orders?|contracts?|projects?|works?|deals?)\b[^|:;]{0,60}\bto\b)", re.I)
+# the client named before "awards ... contract ... to" or "declares ... lowest bidder", at the start or after "as", "after"...
+_AWARDS = re.compile(r"(?:^|\b(?:after|as|when|once|while)\s+)((?:(?!\b(?:after|as|when|once|while)\b)[^,|:;]){1,60}?)"
+                     r"(?=\s+(?:(?:awards?|awarded|gives?)\b(?=[^|:;]{0,60}\b(?:orders?|contracts?|projects?|works?|deals?)\b[^|:;]{0,60}\bto\b)"
+                     r"|(?:declares?|names?)\s+(?!as\b|the\b|lowest\b|l-?1\b)(?=[^|:;]{0,40}\b(?:lowest bidder|l-?1 bidder|l-?1)\b)))", re.I)
 
 
 def without_client(title: str) -> str:
@@ -251,7 +254,7 @@ def without_client(title: str) -> str:
     t = title or ""
     m = _AWARDS.search(t)
     if m and m.group(1).strip():
-        t = t[m.end(1):]
+        t = t[:m.start(1)] + " " + t[m.end(1):]
     w = _ORDER_WIN.search(t)
     if w:
         t = t[:w.end()] + _CLIENT.sub(" ", t[w.end():])

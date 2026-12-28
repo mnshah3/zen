@@ -229,3 +229,9 @@ def test_the_client_of_another_companys_order_is_not_its_story():
     assert cn.mentions("NBCC signs Mizoram deal for disaster-resilient projects, bags ₹207-crore orders", "NBCC (India) Limited", "NBCC")
     assert cn.mentions("HAL Q3 results: profit rises from a year earlier", "Hindustan Aeronautics Limited", "HAL")
     assert cn.mentions("Tata Power wins awards for its green projects", "Tata Power Company Limited", "TATAPOWER")
+    h = "Dilip Buildcon shares rise after NBCC declares company as lowest bidder for ₹2,000 crore project"
+    assert not cn.mentions(h, "NBCC (India) Limited", "NBCC") and cn.mentions(h, "Dilip Buildcon Limited", "DBL")
+    h = "GPT Infraprojects declared lowest bidder for a ₹103 crore order by North Eastern Railway"
+    assert cn.mentions(h, "GPT Infraprojects Limited", "GPTINFRA")
+    h = "Deep Industries shares jump as ONGC awards ₹1,200 crore contract to it"
+    assert not cn.mentions(h, "Oil and Natural Gas Corporation Limited", "ONGC") and cn.mentions(h, "Deep Industries Limited", "DEEPINDS")
