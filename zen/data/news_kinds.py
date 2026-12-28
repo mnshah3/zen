@@ -79,6 +79,10 @@ _BODIES = (r"sebi|rbi|cci|irdai|trai|dgca|pfrda|usfda|us ?fda|fda|ema|mhra|who|c
            r"income[- ]tax|i-t (?:dept|department)|tax (?:department|authorities|officials)|gst (?:dept|department|authorities|council)|"
            r"dggi|dgft|dri|cbi|sfio|mca|nse|bse|customs|regulator")
 
+# a broker named after the headline's last colon is the source of its view (28 Dec 2026: "HAL could see 3-5% earnings
+# upgrade if it delivers 16-18 Tejas jets in FY27: Elara Securities" read as results)
+_BY_BROKER = re.compile(rf":\s*(?:{_BROKERS})(?: (?:securities|capital|research|institutional equities|global))?\s*$", re.I)
+
 HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
     ("accident", r"\bfire (?:at|in|breaks|broke|accident|incident|mishap|engulf\w*)|\b(?:major|massive|minor|huge) fire\b|"
                  r"\bblaze\b|\bexplosion\b|\bblast(?! furnace|-protected|-proof|-resistant| protected)\b|\b(?:fatal|industrial|major) accident\b|\bmishap\b|"
@@ -96,7 +100,7 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
     ("litigation", r"\b(?:supreme court|high court|court|hc|tribunal|nclat|nclt|sat|arbitra\w*|lawsuits?|sues?|sued|litigation|"
                    r"petition|plea|verdict|judgment|ruling|class action|injunction|appeal)\b"),
     ("results", r"\bq[1-4](?:\s?fy\s?'?\d{2,4})?\b|\bh[12]\s?fy\s?\d{2,4}\b|\b(?:quarterly|annual) (?:results?|earnings|numbers)\b|"
-                r"\bresults?\b|\bearnings\b|\bnet profit\b|\bprofit (?:after tax|before tax|rises|falls|jumps|drops|surges|"
+                r"\bresults?\b|\bearnings\b(?! (?:upgrades?|downgrades?|estimates?|forecasts?|revisions?|cuts?|visibility))|\bnet profit\b|\bprofit (?:after tax|before tax|rises|falls|jumps|drops|surges|"
                 r"declines|up|down|doubles|triples|soars|plunges|slumps|grows|dips|climbs|tanks|halves|zooms|leaps|rebounds|"
                 r"recovers|nearly (?:doubles|triples|halves))\b|\bpat\b|\bebitda\b|"
                 r"\b(?:revenue|sales|income) (?:rises|falls|grows|jumps|drops|up|down|surges|declines|dips|climbs)\b|"
@@ -121,14 +125,16 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
             r"arm|subsidiary|plant|brand)\b|\bto sell (?:its )?(?:unit|business|division|arm|subsidiary|stake|brand)\b"),
     ("fundraise", r"\bqip\b|\brights issue\b|\bpreferential (?:issue|allotment)\b|\bfund ?rais\w*|\braises? [^.;|]{0,40}"
                   r"\b(?:crore|cr|bn|billion|million|mn|via|through|from)\b|\bncds?\b|\bdebentures?\b|\bbonds? (?:issue|sale)\b|"
-                  r"\b(?:issue|sale) of bonds\b|\bipo\b|\bfpo\b|\banchor investors?\b|\bprivate placement\b|\bwarrants\b|"
+                  r"\b(?:issue|sale) of bonds\b|(?<!from )(?<!over )(?<!above )(?<!below )(?<!since )(?<!its )\bipo\b(?! (?:price|level|high|low))|\bfpo\b|\banchor investors?\b|\bprivate placement\b|\bwarrants\b|"
                   r"\bequity infusion\b|\bcapital infusion\b|\bfresh issue\b"),
     ("management", r"\b(?:ceo|cfo|coo|cto|md|managing director|chairman|chairperson|chief executive|chief financial|"
                    r"whole-?time director|executive director|president|founder)\b[^.;|]{0,50}\b(?:resign\w*|quits?|steps? down|"
                    r"exits?|appoint\w*|names?|named|elevat\w*|re-?appoint\w*|replac\w*|succeed\w*|retir\w*|sacked|fired|"
                    r"ousted|removed|to head|takes charge|joins|dies|passes away|demise)\b|\b(?:resigns?|resigned|steps? down|"
                    r"appointed|named|elevated|appoints|names) (?:as )?(?:new )?(?:ceo|cfo|md|chairman|chief|managing|president)\b|"
-                   r"\bnew (?:ceo|cfo|md|chairman|chief executive|managing director)\b|\bsuccession\b"),
+                   r"\bnew (?:ceo|cfo|md|chairman|chief executive|managing director)\b|\bsuccession\b|"
+                   r"\b(?:top|senior|key) (?:\w+ ){0,4}(?:executives?|officials?|management)\b[^.;|]{0,20}\b(?:retire\w*|resign\w*|"
+                   r"quit\w*|exit\w*|step(?:s|ped)? down)\b"),
     # a broker's call before capacity and approval (28 Dec 2026: "...potential despite capex pressure; Jefferies projects 28%
     # upside" read as capacity)
     ("broker", rf"\b(?:{_BROKERS})\b[^.;|]{{0,60}}\b(?:buy|sell|hold|target|upgrades?|downgrades?|upside|downside|rating|"
@@ -136,13 +142,14 @@ HEADLINE: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
                r"\btarget price\b|\bprice target\b|\b(?:upgrades?|downgrades?|upgraded|downgraded) (?:to|on|the|\w+ to)\b|"
                r"\binitiat\w* coverage\b|\b(?:buy|sell) (?:call|rating)\b|['‘’\"](?:buy|sell|hold|add|reduce)['‘’\"]|"
                r"\b(?:overweight|underweight)\b|\b(?:rated|rating|to|at|retains?|maintains?) ['\u2018\u2019\"]?(?:outperform|"
-               r"underperform)\b|\bbroker'?s'? call\b"),
+               r"underperform)\b|\bbroker'?s'? call\b|\bearnings (?:upgrades?|downgrades?)\b"),
     ("capacity", r"\bcapacity\b|\bcapex\b|\bcommission(?:s|ed|ing) (?:a |the |its |new )?(?:[\w-]+ ){0,3}(?:plant|unit|facility|"
                  r"line|capacity|project|terminal|mill|furnace|kiln|refinery|store|hospital)\b|\bcommercial (?:production|"
                  r"operations)\b|\bgreenfield\b|\bbrownfield\b|\bsets? up (?:a |its )?(?:new )?(?:plant|unit|facility|factory)\b|"
                  r"\bnew (?:plant|unit|facility|factory|manufacturing)\b|\binaugurat\w*|\bground-?breaking\b|"
                  r"\bfoundation stone\b|\b\d+(?:\.\d+)? ?(?:mtpa|ltpa|tpa|mw|gw|mwp|gwp)\b|\bexpan(?:sion|ds?) (?:of |its )?"
-                 r"(?:capacity|plant|facility|manufacturing|production)\b"),
+                 r"(?:capacity|plant|facility|manufacturing|production)\b|"
+                 r"\binvest(?:s|ment|ing)?\b[^.;|]{0,50}\b(?:plants?|facilit(?:y|ies)|units?|factor(?:y|ies)|mills?)\b"),
     ("approval", r"\b(?:gets?|receives?|secures?|wins?|obtains?|granted|bags?|awarded)\b[^.;|]{0,40}\b(?:nod|approvals?|"
                  r"clearances?|licen[cs]es?|authori[sz]ation|certifications?|accreditation|patents?|green ?light|registration)\b|"
                  r"\b(?:nod|approval|clearance) (?:for|from|to)\b|\b(?:usfda|us ?fda|fda|dcgi|cdsco|ema|mhra|who|sebi|rbi|cci|irdai|"
@@ -170,6 +177,8 @@ MACRO_RULES: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p i
 def headline(title: str | None) -> str | None:
     """The kind of a headline about a company (the first of HEADLINE that fits), or None."""
     t = (title or "").replace("’", "'")
+    if _BY_BROKER.search(t):
+        return "broker"
     for k, rx in HEADLINE:
         if rx.search(t):
             return k

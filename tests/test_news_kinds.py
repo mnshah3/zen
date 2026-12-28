@@ -50,7 +50,8 @@ HEADLINES = [
     ("Auto stocks outperform; Eicher Motors hits new high; TaMo PV, M&M gain 2%", None),
     ("Patanjali Foods declares Rs 1.25 per share interim dividend, sets December 11 as record date", "payout"),
     ("Mphasis eyes double-digit FY27 growth on strong deal pipeline, AI demand", "outlook"),
-    ("NCL Industries approves Rs 595 cr solar-wind investment in Tamil Nadu, eyes cement plant in Odisha", "outlook"),
+    # an approved investment in plants is capital spending (28 Dec 2026; read as outlook before)
+    ("NCL Industries approves Rs 595 cr solar-wind investment in Tamil Nadu, eyes cement plant in Odisha", "capacity"),
     ("PB Fintech jumps 9% after recent rout, among top Nifty 500 gainers", None),
 ]
 
@@ -103,3 +104,18 @@ def test_every_kind_has_a_label_and_material_kinds_are_kinds():
     assert all(k in nk.KINDS for k, _ in nk.HEADLINE + nk.MACRO_RULES)
     assert set(nk.FILING.values()) <= set(nk.KINDS)
     assert nk.label("orders") == "Order or contract" and nk.label(None) is None
+
+
+def test_the_hand_check_of_28_dec_2026():
+    # read wrongly in the hand check of 30 matched stories, 28 Dec 2026
+    assert nk.headline("HAL could see 3-5% earnings upgrade if it delivers 16-18 Tejas jets in FY27: Elara Securities") == "broker"
+    assert nk.headline("MV Electrosystems shares up 12% after 34% crash from peak; stock still up 77% from IPO price. "
+                       "What's driving the gains?") is None
+    assert nk.headline("Shyam Metalics to expand presence in higher-value steel with ₹1,800 cr investment in pipe, cold "
+                       "rolling facilities") == "capacity"
+    assert nk.headline("Five top Indian Oil Corporation executives retire after serving the PSU for more than three decades") == "management"
+    # and what must not move
+    assert nk.headline("Infosys Q3 earnings beat estimates") == "results"
+    assert nk.headline("Meesho IPO opens today; price band Rs 105-111") == "fundraise"
+    assert nk.headline("Tata Steel Q3 results: profit jumps 20%") == "results"
+    assert nk.headline("Jefferies upgrades Infosys to buy, target Rs 2,000") == "broker"
