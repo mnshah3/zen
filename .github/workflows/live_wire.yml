@@ -48,6 +48,10 @@ jobs:
           # FII and DII the evening NSE publishes them (jobs/live_wire.py --flows-out): a round NSE refuses publishes the last file again
           prevf="$RUNNER_TEMP/flows-prev.json"
           curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/live/live/flows.json" -o "$prevf" || rm -f "$prevf"
+          # economic headlines by country (jobs/world_news.py): read every three hours, the last file published again in between
+          prevw="$RUNNER_TEMP/world-prev.json"
+          curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/live/live/world_news.json" -o "$prevw" || rm -f "$prevw"
+          nextw=0
           git config --global user.name  "zen-bot"
           git config --global user.email "actions@github.com"
           while [ "$(date +%s)" -lt "$end" ]; do
@@ -56,6 +60,15 @@ jobs:
             # a round whose results read fails publishes the last results file again
             [ -f "$prev" ] && cp "$prev" "$out/live/results.json"
             [ -f "$prevf" ] && cp "$prevf" "$out/live/flows.json"
+            if [ "$(date +%s)" -ge "$nextw" ]; then
+              hours=12; [ -f "$prevw" ] || hours=336          # the first file reads two weeks
+              if timeout 600 python -m jobs.world_news --out "$RUNNER_TEMP/world.json" --prev "$prevw" --hours "$hours"; then
+                cp "$RUNNER_TEMP/world.json" "$prevw"; nextw=$(( $(date +%s) + 3 * 3600 ))
+              else
+                echo "GDELT did not answer, again in half an hour"; nextw=$(( $(date +%s) + 1800 ))
+              fi
+            fi
+            [ -f "$prevw" ] && cp "$prevw" "$out/live/world_news.json"
             if python -m jobs.live_wire --days 3 --out "$out/live/filings.json" --results-out "$out/live/results.json" --prev "$prev" --flows-out "$out/live/flows.json"; then
               [ -f "$out/live/results.json" ] && cp "$out/live/results.json" "$prev"
               [ -f "$out/live/flows.json" ] && cp "$out/live/flows.json" "$prevf"

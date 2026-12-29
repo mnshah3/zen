@@ -1,0 +1,49 @@
+name: world data (every country's economy)
+
+# Every country's economy and India's trade with each into data/world (zen/data/world.py): the IMF's World Economic Outlook,
+# consumer prices, exchange rates and India's trade by partner; the BIS's policy rates; the World Bank's indicators; and
+# CEPII's goods by partner, read again only when a newer yearly release is out (each January, a 300 MB file). Research data,
+# read by no strategy. Twice a week: most series are monthly. A minute without CEPII's file, about five with it.
+
+on:
+  schedule:
+    - cron: "40 1 * * 2,5"               # 07:10 IST on Tuesdays and Fridays
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: world-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -r requirements-lock.txt
+      - run: python -m jobs.update_world
+      - name: commit new data
+        run: |
+          git config user.name  "zen-bot"
+          git config user.email "actions@github.com"
+          git add data/world
+          git diff --staged --quiet && exit 0
+          git commit -m "data: world $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do            # another job may have pushed meanwhile
+            git pull --rebase origin main && git push && exit 0
+            git diff --name-only --diff-filter=U | sed 's/^/conflict: /'
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 15))
+          done
+          exit 1
