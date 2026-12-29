@@ -1,6 +1,7 @@
 """Mutual fund NAVs from AMFI into data/mf_nav (zen/data/amfi_nav.py says what is kept and why).
 
-    python -m jobs.update_amfi_nav                      # the sessions since the last one stored
+    python -m jobs.update_amfi_nav                      # the sessions since the last one stored, and the ten days before it again
+    python -m jobs.update_amfi_nav --since 2026-10-01   # every session from this date again
     python -m jobs.update_amfi_nav --monthly 2018-06    # backfill: the last session of each month
     python -m jobs.update_amfi_nav --dir ../data/mf_nav # into another folder (zen-portfolios keeps them)
 
@@ -9,6 +10,10 @@ committed to zen (public): zen-portfolios, a private repository, keeps them.
 
 The backfill reads one session a month (about 1.2 MB each), enough to compare returns over months
 and years; from the first daily run on, every session is kept.
+
+A day's NAVs arrive through the evening: some funds by nine, most by eleven, a few the next day. So a
+stored date says only that somebody had published. Each run reads the last RECHECK_DAYS days again and the
+newest read wins (29 Dec 2026: one early fund had closed 23, 24 and 28 Dec to the other 827).
 """
 
 from __future__ import annotations
@@ -26,6 +31,12 @@ import requests
 from zen.data import amfi_nav
 
 log = logging.getLogger("update_amfi_nav")
+RECHECK_DAYS = 10
+
+
+def read_from(have: set, today: date) -> date:
+    """The first day to read: RECHECK_DAYS before the last date stored, so a day stored in part is filled."""
+    return (min(max(have), today) if have else today) - timedelta(days=RECHECK_DAYS)
 
 
 def month_end_sessions(start: str, until: date) -> list[date]:
@@ -42,6 +53,7 @@ def main(argv=None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--monthly", metavar="YYYY-MM", help="backfill the last session of each month from this month")
+    ap.add_argument("--since", metavar="YYYY-MM-DD", help="read every session from this date again (90 days at most)")
     ap.add_argument("--dir", default=str(amfi_nav.NAV_DIR), help="where the NAV files are kept")
     a = ap.parse_args(argv)
     root = Path(a.dir)
@@ -59,11 +71,8 @@ def main(argv=None) -> int:
             log.info("%s: %s rows%s", d, amfi_nav.store(df, root), "" if len(df) and df["date"].iloc[0] == d else f" (from {df['date'].iloc[0] if len(df) else 'nothing'})")
             time.sleep(1)
         return 0
-    start = (max(have) + timedelta(days=1)) if have else date.today() - timedelta(days=7)
     end = date.today()
-    if start > end:
-        log.info("nothing new")
-        return 0
+    start = date.fromisoformat(a.since) if a.since else read_from(have, end)
     df = amfi_nav.fetch(s, start, end)
     log.info("%s to %s: %s rows over %s sessions", start, end, amfi_nav.store(df, root), df["date"].nunique() if len(df) else 0)
     return 0

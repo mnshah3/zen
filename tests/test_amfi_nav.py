@@ -57,3 +57,11 @@ def test_store_and_rebuild_keep_one_row_a_scheme_a_day(tmp_path):
     con = duckdb.connect()
     assert a.rebuild(con, tmp_path) == 4
     assert con.execute("SELECT nav FROM mf_nav WHERE scheme_code = '122639'").fetchone()[0] == 24.4894 * 2
+
+
+def test_a_day_stored_in_part_is_read_again():
+    # 29 Dec 2026: one fund's early NAV had stood for the whole day, and the other 827 were never read
+    from datetime import date
+    from jobs.update_amfi_nav import RECHECK_DAYS, read_from
+    assert read_from({date(2026, 12, 22), date(2026, 12, 28)}, date(2026, 12, 29)) == date(2026, 12, 18)
+    assert (date(2026, 12, 29) - read_from(set(), date(2026, 12, 29))).days == RECHECK_DAYS
