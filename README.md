@@ -26,8 +26,9 @@ The rules were public before the test. Most of the return is the market and
 two well-known factors, and what is left after them is not yet statistically
 significant. [What that does and does not prove](#the-result) is below.
 
-It runs unattended on GitHub Actions and emails me two briefs. It places no
-orders. It produces evidence, and I make the decisions.
+It runs unattended on GitHub Actions. It writes a morning brief for my dashboard
+and emails me only when a strategy signal fires. It places no orders. It
+produces evidence, and I make the decisions.
 
 <!-- numbers:archive:start -->
 ```
@@ -52,7 +53,7 @@ clarification they come from.
 | If you want | Go to |
 |---|---|
 | The live paper record (Zen v1, from 5 Oct 2026) | [zen-research.pages.dev](https://zen-research.pages.dev), a read-only dashboard rebuilt every weekday evening |
-| What the emails look like | [sample brief](https://htmlpreview.github.io/?https://github.com/mnshah3/zen/blob/main/docs/sample-brief.html) |
+| What the morning brief looks like | [sample brief](https://htmlpreview.github.io/?https://github.com/mnshah3/zen/blob/main/docs/sample-brief.html) |
 | **The result, and what it does not prove** | [The result](#the-result) below |
 | The headline and acceptance figures, each with the file and key it comes from | [`data/backtest/v1_final/baseline_report.md`](data/backtest/v1_final/baseline_report.md) and its `.json`; the rest are in `stats.json`, `verify.json`, `libcheck.json` and `nav.csv` beside it |
 | The rules, fixed before the test | [`research/strategy/v1-spec.md`](research/strategy/v1-spec.md) |
@@ -73,7 +74,7 @@ clarification they come from.
 
 ## The morning brief
 
-**[Open a real one](https://htmlpreview.github.io/?https://github.com/mnshah3/zen/blob/main/docs/sample-brief.html)** · sent every weekday at 07:00 IST
+**[Open a real one](https://htmlpreview.github.io/?https://github.com/mnshah3/zen/blob/main/docs/sample-brief.html)** · built every weekday at 07:00 IST and read on my dashboard
 
 It isn't a news digest. It reads the archive first, works out what the session
 actually did, then goes looking for stories that explain it.
@@ -86,7 +87,7 @@ move beats a better-sourced story about something that didn't happen.
 
 **It's ranked for one reader.** Trust, corroboration and recency will give you a
 decent front page, but two people with opposite portfolios would get the same
-email. So stories are also scored against my own themes: AI and data centres,
+brief. So stories are also scored against my own themes: AI and data centres,
 nuclear, solar, water, infrastructure, defence, import substitution. Each one
 carries a badge saying which theme matched. Theme affinity gets added to the
 score rather than multiplied, because a brief that only shows me what I already
@@ -105,11 +106,11 @@ built from table cells and background colours. They render everywhere, with
 images off. Every bar carries its number as well, because colour on its own is
 unreadable for about one man in twelve.
 
-**Nothing breaks the send.** No model key means extracted facts instead of
-prose. A dead feed means fewer stories. A broken chart means no chart. The email
-goes out.
+**Nothing stops the brief.** No model key means extracted facts instead of
+prose. A dead feed means fewer stories. A broken chart means no chart. The brief
+is still written.
 
-### The second email
+### The signal email
 
 **[A calibration run](https://htmlpreview.github.io/?https://github.com/mnshah3/zen/blob/main/docs/sample-calibration.html)**
 
@@ -475,7 +476,7 @@ not for running.
 | Workflow | When | What it does |
 |----------|------|------|
 | `daily_prices.yml` | 13:30 UTC, weekdays | fetch bhavcopy, store, commit |
-| `daily_brief.yml` | 01:30 UTC, weekdays | build and send the brief |
+| `daily_brief.yml` | 01:30 UTC, weekdays | build the brief for the dashboard |
 | `signal_check.yml` | after the price update | evaluate strategies, alert if triggered |
 
 Signal evaluation is chained off the price update rather than given its own
@@ -537,7 +538,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 python -m jobs.update_prices --days 7      # fetch recent sessions
-python -m jobs.daily_brief --dry-run       # render locally, send nothing
+python -m jobs.daily_brief --dry-run       # render locally, save nothing
 python -m pytest tests/                    # includes the leak detector
 python -m jobs.readme_numbers --check      # README figures still match their sources
 ```
@@ -587,8 +588,8 @@ so the true count is higher than the line count.
 
 ## Where it's up to
 
-**Working:** the price archive, corporate filings, quarterly fundamentals, both
-emails, the news to data bridge, corporate-action adjustment, matched controls,
+**Working:** the price archive, corporate filings, quarterly fundamentals, the
+brief and the signal email, the news to data bridge, corporate-action adjustment, matched controls,
 the trial log, look-ahead detection, and schema-parity tests that stop the data
 and the database definitions drifting apart. Strategy v1 is built, tested on
 its held-back years, re-run on the repaired archive and measured, as

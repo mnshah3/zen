@@ -1,4 +1,7 @@
-name: 2. daily brief (email)
+name: 2. daily brief (for the site)
+
+# Written to state/briefs, which the dashboard publishes (zen-portfolios brief.yml). Not emailed since
+# 30 Dec 2026: this job has no mail login, and jobs.daily_brief sends only with --email.
 
 on:
   schedule:
@@ -19,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Today's brief is committed once built, whether or not its email went out, so a scheduled run
-      # that finds it on main has nothing to do. A manual run always builds and sends.
-      - name: already sent today?
+      # Today's brief is committed once built, so a scheduled run that finds it on main has nothing
+      # to do. A manual run always builds.
+      - name: already built today?
         id: sent
         run: |
           if [ "${{ github.event_name }}" = "schedule" ] && [ -f "state/briefs/$(date -u +%Y-%m-%d).json" ]; then
@@ -38,7 +41,7 @@ jobs:
         if: steps.sent.outputs.done != 'true'
       # The session's FII/DII flows and the day's F&O ban list, before the archive is rebuilt, so
       # the brief's data for the dashboard carries them (until 2 Dec 2026 they were fetched after
-      # the email and always a session late). Two small NSE requests; never fatal.
+      # the brief and always a session late). Two small NSE requests; never fatal.
       - name: flows and the F&O ban for the brief
         if: steps.sent.outputs.done != 'true'
         continue-on-error: true
@@ -49,21 +52,13 @@ jobs:
       - run: python -m jobs.rebuild_db
         if: steps.sent.outputs.done != 'true'
 
-      # A failed send does not stop the run here: the brief is written before it is sent
-      # (jobs/daily_brief.py), and until 8 Dec 2026 a mail failure skipped the commit below, so
-      # the day's brief was lost with the runner and every later slot rebuilt it, spending the
-      # day's Marketaux and Gemini requests again (4-8 Dec: the mail login stopped working).
-      # The last step turns the run red if the email did not go out.
-      - name: build and send
+      # A failure here does not stop the run: the market data and the filings below are still kept.
+      # The last step turns the run red if the brief was not built.
+      - name: build the brief
         id: brief
         if: steps.sent.outputs.done != 'true'
         continue-on-error: true
         env:
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MARKETAUX_KEY: ${{ secrets.MARKETAUX_KEY }}
         run: python -m jobs.daily_brief
@@ -71,7 +66,7 @@ jobs:
       # Delivery positions, bulk and block deals, FII/DII flows, the surveillance lists
       # (zen/data/market_daily.py), the insider trades (zen/data/insider.py), NSDL's FPI
       # investment by sector (zen/data/fpi_sectors.py), credit rating actions (zen/data/ratings.py) and NSE's index lists (zen/data/index_members.py). NSE serves only the latest session of most of these, and by
-      # the morning it is final. After the email, and never fatal: a failure marks this step only.
+      # the morning it is final. After the brief, and never fatal: a failure marks this step only.
       - name: market data
         if: steps.sent.outputs.done != 'true'
         continue-on-error: true
@@ -99,14 +94,14 @@ jobs:
           done
           exit 1
 
-      # Last, so the email has already gone out: a stale source turns the run
+      # Last, so the brief is already kept: a stale source turns the run
       # red instead of hiding behind a brief that degraded quietly.
       - name: data health
         if: steps.sent.outputs.done != 'true'
         run: python -m jobs.data_health
 
-      - name: the email went out
+      - name: the brief was built
         if: steps.sent.outputs.done != 'true' && steps.brief.outcome == 'failure'
         run: |
-          echo "::error::the brief was built and kept, but 'build and send' failed: see its log (a mail login or a build error)"
+          echo "::error::'build the brief' failed, so the site has no new edition: see its log"
           exit 1

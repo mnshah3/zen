@@ -1,4 +1,4 @@
-"""Brief A -- the daily market and news email.
+"""Brief A -- the daily market and news brief, kept in state/briefs for the dashboard.
 
 Three parts, in this order:
 
@@ -8,7 +8,10 @@ Three parts, in this order:
 
 Everything degrades rather than fails: no Gemini key means extracted facts
 instead of prose, a broken chart means no chart, a dead feed means fewer
-stories. The email goes out either way.
+stories. The brief is written either way.
+
+It is read on the dashboard. The owner stopped the email on 30 Dec 2026, so nothing is sent
+unless --email asks for it.
 
     python -m jobs.daily_brief --dry-run     # writes preview_brief.html
     python -m jobs.daily_brief
@@ -58,6 +61,7 @@ EMPLOYEE_SCHEME = re.compile(
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
     p.add_argument("--hours", type=int, default=24, help="window shown in the brief")
+    p.add_argument("--email", action="store_true", help="also send it by email, which is off since 30 Dec 2026")
     p.add_argument("--match-hours", type=int, default=48,
                    help="wider window used only for matching stock moves to news")
     p.add_argument("--dry-run", action="store_true",
@@ -180,7 +184,7 @@ def main() -> int:
     images = charts.build_all(derived)
     bridge_text = bridge.build(derived, summary, pool, con=con)
     # Index closes from the archive; the overnight strip from FRED and the ECB. Both degrade
-    # to nothing rather than stop the email.
+    # to nothing rather than stop the brief.
     try:
         bd = backdrop.indices(con, asof)
     except Exception as e:
@@ -226,26 +230,32 @@ def main() -> int:
                  "yes" if bridge_text else "no")
         return 0
 
-    # Kept for the dashboard's Brief page (zen-portfolios reads state/briefs). Written
-    # before sending, so a mail failure still leaves the day's brief on record.
-    try:
-        data = None
-        try:                                            # the figures for the Brief page (zen/monitor/edition.py)
-            con2 = store.connect()
-            try:
-                session = (summary or {}).get("session")
-                data = edition.build(con2, session, datetime.now().date(), summary, derived, sections,
-                                     explanations, dismissed=set_aside, read=bridge_text, filings=filings,
-                                     overnight=global_items, signals=sig) if session else None
-            finally:
-                con2.close()
-        except Exception as e:                          # never stops the brief
-            log.warning("the brief's data for the dashboard failed (%s: %s)", type(e).__name__, e)
-        save_brief(subject, html, sections, bd, summary, derived, datetime.now(), data=data)
-    except Exception as e:
-        log.warning("could not save the brief for the dashboard (%s)", e)
+    # Kept for the dashboard's Brief page (zen-portfolios reads state/briefs), the only place it
+    # is read: a brief that could not be kept fails the run. Written before any email.
+    data = None
+    try:                                            # the figures for the Brief page (zen/monitor/edition.py)
+        con2 = store.connect()
+        try:
+            session = (summary or {}).get("session")
+            data = edition.build(con2, session, datetime.now().date(), summary, derived, sections,
+                                 explanations, dismissed=set_aside, read=bridge_text, filings=filings,
+                                 overnight=global_items, signals=sig) if session else None
+        finally:
+            con2.close()
+    except Exception as e:                          # never stops the brief
+        log.warning("the brief's data for the dashboard failed (%s: %s)", type(e).__name__, e)
+    return finish(lambda: save_brief(subject, html, sections, bd, summary, derived, datetime.now(), data=data),
+                  lambda: mailer.send(subject, html, text, images=images), args.email)
 
-    return 0 if mailer.send(subject, html, text, images=images) else 1
+
+def finish(save, send, email: bool = False) -> int:
+    """Keep the brief, and send it only when asked. 0 when it was kept (and sent, if asked), else 1."""
+    try:
+        save()
+    except Exception as e:
+        log.error("could not save the brief for the dashboard (%s: %s)", type(e).__name__, e)
+        return 1
+    return 0 if not email or send() else 1
 
 
 BRIEFS = Path("state/briefs")
@@ -253,7 +263,7 @@ BRIEFS = Path("state/briefs")
 
 def save_brief(subject: str, html: str, sections: dict, bd: dict | None, summary: dict,
                derived: dict | None, when: datetime, folder: Path = BRIEFS, data: dict | None = None) -> Path:
-    """state/briefs/<date>.json: the email exactly as sent, with the few fields the dashboard
+    """state/briefs/<date>.json: the brief as one page, with the few fields the dashboard
     lists it by. One file per calendar day; a re-run on the same day replaces it."""
     import json
     n50 = next((r for r in (bd or {}).get("headline") or [] if r["name"] == "Nifty 50"), None)
