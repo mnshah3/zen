@@ -1,4 +1,4 @@
-name: 3. signal check (email only if triggered)
+name: 3. signal check (kept, not emailed)
 
 # Chained off the price update rather than its own cron, so signals are never
 # evaluated against a stale archive.
@@ -27,17 +27,11 @@ jobs:
       - run: pip install -r requirements-lock.txt
       - run: python -m jobs.rebuild_db
 
+      # Nothing is emailed since 30 Dec 2026: this job has no mail login, and jobs.signal_check sends only with --email
       - name: evaluate strategies
-        env:
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python -m jobs.signal_check
 
-      - name: commit dispatched set
+      - name: commit the set
         run: |
           git config user.name  "zen-bot"
           git config user.email "actions@github.com"

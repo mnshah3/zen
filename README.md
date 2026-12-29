@@ -26,9 +26,8 @@ The rules were public before the test. Most of the return is the market and
 two well-known factors, and what is left after them is not yet statistically
 significant. [What that does and does not prove](#the-result) is below.
 
-It runs unattended on GitHub Actions. It writes a morning brief for my dashboard
-and emails me only when a strategy signal fires. It places no orders. It
-produces evidence, and I make the decisions.
+It runs unattended on GitHub Actions. It writes a morning brief for my dashboard.
+It places no orders. It produces evidence, and I make the decisions.
 
 <!-- numbers:archive:start -->
 ```
@@ -110,16 +109,16 @@ unreadable for about one man in twelve.
 prose. A dead feed means fewer stories. A broken chart means no chart. The brief
 is still written.
 
-### The signal email
+### The strategy check
 
 **[A calibration run](https://htmlpreview.github.io/?https://github.com/mnshah3/zen/blob/main/docs/sample-calibration.html)**
 
-Silent by default. It only sends when something fires, because an alert that
-arrives every day stops being an alert.
+It runs after each price update and keeps the names each screen ranks highest.
+I used to have it emailed when the list changed. It is now only kept on record.
 
 Strategies carry a `validated` flag. It defaults to false and only becomes true
 after a walk-forward backtest that survives the look-ahead detector and reports
-its trial count. While anything unvalidated is in the mix, the subject line says
+its trial count. While anything unvalidated is in the mix, the heading says
 CALIBRATION, the sections read "ranked highest by the test screen" instead of
 "to buy", and a banner sits at the top telling me not to trade on it.
 
@@ -477,7 +476,7 @@ not for running.
 |----------|------|------|
 | `daily_prices.yml` | 13:30 UTC, weekdays | fetch bhavcopy, store, commit |
 | `daily_brief.yml` | 01:30 UTC, weekdays | build the brief for the dashboard |
-| `signal_check.yml` | after the price update | evaluate strategies, alert if triggered |
+| `signal_check.yml` | after the price update | evaluate strategies, keep the list when it changes |
 
 Signal evaluation is chained off the price update rather than given its own
 cron, so strategies never run against a stale archive.
@@ -589,7 +588,7 @@ so the true count is higher than the line count.
 ## Where it's up to
 
 **Working:** the price archive, corporate filings, quarterly fundamentals, the
-brief and the signal email, the news to data bridge, corporate-action adjustment, matched controls,
+brief, the strategy check, the news to data bridge, corporate-action adjustment, matched controls,
 the trial log, look-ahead detection, and schema-parity tests that stop the data
 and the database definitions drifting apart. Strategy v1 is built, tested on
 its held-back years, re-run on the repaired archive and measured, as
@@ -693,4 +692,4 @@ The momentum screen currently wired in is a **calibration baseline, not a
 strategy for real money**. Momentum is well documented and I know roughly what
 it should return, so it tests whether the harness reports honestly. If
 validation comes back with an implausible number, the harness is broken.
-Neither v1 nor v2 is wired into the emails.
+Neither v1 nor v2 is wired into the brief or the strategy check.

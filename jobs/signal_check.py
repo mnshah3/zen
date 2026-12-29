@@ -1,8 +1,8 @@
-"""Brief B -- the strategy alert.
+"""The strategy check: which names each screen ranks highest after a price update.
 
-Unlike the daily brief, this is silent by default. It runs on a schedule but
-only sends when something actually fires, because an alert that arrives every
-day stops being an alert.
+It keeps the set in state/last_signals.json when it changes. The owner stopped every
+email alert on 30 Dec 2026, so nothing is sent unless --email asks for it, and then
+only when the set has changed.
 
     python -m jobs.signal_check --dry-run
     python -m jobs.signal_check
@@ -22,7 +22,7 @@ from zen.signals.momentum import Momentum
 
 log = logging.getLogger(__name__)
 
-# Last dispatched set, so an unchanged ranking does not re-alert every run.
+# The last set kept, so an unchanged ranking is not written or sent again.
 SENT = Path("state/last_signals.json")
 
 STRATEGIES = [Momentum()]
@@ -32,7 +32,9 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--force", action="store_true",
-                   help="send even if the signal set is unchanged")
+                   help="keep (and send) the set even if it is unchanged")
+    p.add_argument("--email", action="store_true",
+                   help="also send it by email, which is off since 30 Dec 2026")
     return p.parse_args()
 
 
@@ -76,7 +78,12 @@ def main() -> int:
 
     keys = {f"{s.strategy}:{s.action}:{s.symbol}" for s in signals}
     if not args.force and keys == _previous():
-        log.info("signal set unchanged since last alert; staying quiet")
+        log.info("signal set unchanged; nothing to keep")
+        return 0
+
+    if not args.email and not args.dry_run:
+        _remember(keys, asof)
+        log.info("kept %d signals for %s; not emailed", len(keys), asof)
         return 0
 
     # Validated only if EVERY contributing strategy is. One unvalidated screen
