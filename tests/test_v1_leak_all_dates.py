@@ -24,7 +24,9 @@ dated before D in every table and refuses a table it does not know.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
+from pathlib import Path
 
 import duckdb
 import numpy as np
@@ -77,7 +79,7 @@ def _mini_archive(path, extra_table: bool = False):
                           "announcements": ("an_dt", "TIMESTAMP"),
                           # research tables for the dashboard (read by no strategy, cut all the same)
                           "shareholding": ("broadcast_dt", "TIMESTAMP"), "pledges": ("observed_dt", "TIMESTAMP"),
-                          "shareholding_detail": ("broadcast_dt", "TIMESTAMP"),
+                          "shareholding_detail": ("broadcast_dt", "TIMESTAMP"), "shp_holders": ("broadcast_dt", "TIMESTAMP"),
                           "bank_results": ("broadcast_dt", "TIMESTAMP"), "statements": ("broadcast_dt", "TIMESTAMP"),
                           "events": ("observed_dt", "TIMESTAMP"),
                           "bse_announcements": ("dissem_dt", "TIMESTAMP"),
@@ -129,6 +131,17 @@ def test_truncation_refuses_a_table_it_does_not_cut(tmp_path):
     _mini_archive(src, extra_table=True)
     with pytest.raises(RuntimeError, match="some_future_table"):
         leak.truncated_archive(src, "2024-06-03", tmp_path / "cut.duckdb")
+
+
+def test_every_table_the_archive_is_rebuilt_with_is_one_the_check_cuts():
+    """Read from jobs/rebuild_db.py, so a new table is caught here on GitHub, where there is no database. shp_holders was added
+    on 3 Dec 2026 without a cut, and until 30 Dec the check of the two dates stopped wherever the database was present."""
+    src = (Path(leak.ROOT) / "jobs" / "rebuild_db.py").read_text(encoding="utf-8")
+    names = re.findall(r'^        \("(\w+)", lambda:', src, re.M)
+    several = {"market_daily": ("delivery", "deals", "fii_dii", "surveillance", "fo_ban"),
+               "sme": ("sme_announcements", "sme_results", "sme_shareholding", "sme_corpactions", "sme_facts", "sme_list")}
+    tables = {t for n in names for t in several.get(n, (n,))}
+    assert len(names) > 20 and tables == set(leak.CUTS)
 
 
 def test_leaky_rewrites_move_only_the_matching_bound():

@@ -99,6 +99,7 @@ CUTS = {
     "shareholding": ("broadcast_dt", "broadcast_dt < ?", "shareholding filings broadcast before D 00:00"),
     "pledges": ("observed_dt", "observed_dt < ?", "pledge disclosures observed before D 00:00"),
     "shareholding_detail": ("broadcast_dt", "broadcast_dt < ?", "shareholding documents broadcast before D 00:00"),
+    "shp_holders": ("broadcast_dt", "broadcast_dt < ?", "named holders in shareholding documents broadcast before D 00:00"),
     "bank_results": ("broadcast_dt", "broadcast_dt < ?", "lenders' filings broadcast before D 00:00"),
     "statements": ("broadcast_dt", "broadcast_dt < ?", "balance sheets and cash flows broadcast before D 00:00"),
     "events": ("observed_dt", "observed_dt < ?", "calendar events first listed before D 00:00"),
@@ -126,7 +127,7 @@ CUTS = {
     "sme_facts": ("fetched_at", "fetched_at < ?", "NSE Emerge quote facts as read before D 00:00"),
     "sme_list": ("listed", "listed < ?", "NSE Emerge's list as read today, the companies listed before D"),
 }
-TIMESTAMP_CUTS = {"financials", "announcements", "shareholding", "pledges", "shareholding_detail",
+TIMESTAMP_CUTS = {"financials", "announcements", "shareholding", "pledges", "shareholding_detail", "shp_holders",
                   "bank_results", "statements", "events", "bse_announcements", "surveillance", "bse_results", "fo_ban", "insider", "fpi_sectors", "ratings", "index_members",
                   "rpt", "segments", "brsr", "sme_announcements", "sme_results", "sme_shareholding", "sme_facts", "sme_list"}
 
