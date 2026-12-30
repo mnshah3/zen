@@ -100,3 +100,11 @@ def test_wrapping_never_starts_a_line_markdown_would_misread():
         lines = rn.wrap(text, width=30).splitlines()
         assert " ".join(lines).split() == text.split()
         assert not any(line.startswith(("- ", "1. ", "#", ">", "|", "+ ")) for line in lines[1:])
+
+
+def test_the_front_page_keeps_the_statements_my_dashboard_quotes():
+    """The dashboard's backtest page reads these three from README.md (zen_portfolios/backtests.py). The rewrite of 30 Dec 2026
+    changed their wording and its nightly producer stopped, so a rewrite fails here first."""
+    text = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    for pat in (r"gave \d+(\.\d+)?%", r"Most of the return (is|comes from) the market and", r"(isn't|not yet) statistically"):
+        assert re.search(pat, text), pat
