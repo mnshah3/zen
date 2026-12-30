@@ -121,7 +121,7 @@ def test_the_hand_check_of_28_dec_2026():
     assert nk.headline("Jefferies upgrades Infosys to buy, target Rs 2,000") == "broker"
 
 
-# 28 Dec 2026, the coordinator's review of 07e09ac: headline -> kind
+# 28 Dec 2026, a second review of 07e09ac: headline -> kind
 REVIEW = [
     # a lender's NPA is its asset quality, never its own default
     ("SBI Q2 results: gross NPA falls to 1.7%, net profit up 12%", "results"),

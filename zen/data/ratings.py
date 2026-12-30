@@ -7,7 +7,7 @@ subject rarely says what happened ("has informed the Exchange about Credit Ratin
 PDF does, usually the agency's own letter or press release, sometimes behind a cover letter.
 
 HOW, AND WHY NOT AI: the PDF's own text layer (pdfminer.six), its first MAX_PAGES pages, matched
-against fixed patterns; a page with no text layer (a scan) is not read and says so. The owner ruled
+against fixed patterns; a page with no text layer (a scan) is not read and says so. I ruled
 out reading PDFs with a language model, as for the balance sheets (zen.data.pdf_balance_sheet): a
 model that misreads gives a plausible wrong answer with nothing to say so. The rules here only ever
 name words the letter itself prints:

@@ -1,4 +1,4 @@
-"""Nothing is emailed (the owner's decision, 30 Dec 2026). The morning brief is read on the dashboard: it is kept in
+"""Nothing is emailed (since 30 Dec 2026). The morning brief is read on the dashboard: it is kept in
 state/briefs, a brief that could not be kept fails the run, and neither it nor the strategy check is sent without --email."""
 from pathlib import Path
 

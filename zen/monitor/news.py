@@ -66,7 +66,7 @@ class Article:
     symbols: list = field(default_factory=list)
     sentiment: float | None = None
     # The picture the feed itself carries with the story (_image), https only; "" without one.
-    # Kept with the edition for the dashboard's Brief page, which shows it on the owner's site only.
+    # Kept with the edition for the dashboard's Brief page, which shows it on my private site only.
     image: str = ""
 
     @property

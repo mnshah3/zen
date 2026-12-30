@@ -5,10 +5,10 @@ NOT YET IN THE NIGHTLY RUN. BSE refuses GitHub's runners (zen.data.bse_results, 
 From a home connection its API answers only requests that do not send back its bot manager's cookies
 (bse_results.session, 20 Nov 2026): on 23 Nov 2026 a session that kept them was answered "Access Denied"
 after its first request. So nothing here is called by a scheduled job.
-The owner's Cloudflare Worker (zen-portfolios bse-proxy/, not deployed) is the route: with BSE_PROXY
+A proxy of my own, not deployed, is the route: with BSE_PROXY
 (its address) and BSE_PROXY_KEY (its secret) set, every request goes through it. BSE's terms prohibit
 reproduction and redistribution of its data: what this fetches is kept in the private repository and
-the owner's site only, never in this public one.
+my private dashboard only, never in this public one.
 
 SOURCES, AS MEASURED ON 23 NOV 2026 (one request each, from a home connection)
 
@@ -55,7 +55,7 @@ def board(group: str | None, isin: str | None = None) -> str | None:
 
 
 def routed(url: str) -> tuple[str, dict]:
-    """The address to ask and the headers to send: BSE's own, or the owner's proxy when BSE_PROXY is set
+    """The address to ask and the headers to send: BSE's own, or my own proxy when BSE_PROXY is set
     (the path and query kept, the host replaced, its key sent as X-Proxy-Key)."""
     base = os.environ.get("BSE_PROXY", "").rstrip("/")
     if not base:

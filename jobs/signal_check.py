@@ -1,6 +1,6 @@
 """The strategy check: which names each screen ranks highest after a price update.
 
-It keeps the set in state/last_signals.json when it changes. The owner stopped every
+It keeps the set in state/last_signals.json when it changes. I stopped every
 email alert on 30 Dec 2026, so nothing is sent unless --email asks for it, and then
 only when the set has changed.
 

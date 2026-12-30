@@ -486,7 +486,7 @@ def _cr(v: float) -> str:
 
 def _signals_section(sig: dict) -> str:
     """Insider trades, rating actions and foreign investors' sector flows since the last brief
-    (zen.notify.signals). Wrapped as the owner's: the public copy of the brief leaves it out
+    (zen.notify.signals). Wrapped as private: the public copy of the brief leaves it out
     (zen-portfolios site/briefs.py drops a div marked data-zp-owner)."""
     ins, rts, fpi = sig.get("insiders") or {}, sig.get("ratings") or [], sig.get("fpi")
     if not (ins.get("buys") or ins.get("sells") or rts or fpi):

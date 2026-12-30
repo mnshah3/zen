@@ -1,7 +1,7 @@
 name: live wire (the day's filings)
 
-# The NSE filings of the last three days and the figures of the results among them, for the owner's
-# site (jobs/live_wire.py), read every five minutes. GitHub ran a ten-minute schedule only once in the
+# The NSE filings of the last three days and the figures of the results among them, for my
+# dashboard (jobs/live_wire.py), read every five minutes. GitHub ran a ten-minute schedule only once in the
 # first market day (29 Oct 2026), so each start runs for nearly six hours and reads in a loop; three
 # starts a day cover 08:50 IST to past 02:30, and a start cancels the one still running. Every day of
 # the week since 2 Nov 2026: companies file results on Saturdays, and Reliance's of Friday 30 Oct

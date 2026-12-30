@@ -10,8 +10,8 @@ Everything degrades rather than fails: no Gemini key means extracted facts
 instead of prose, a broken chart means no chart, a dead feed means fewer
 stories. The brief is written either way.
 
-It is read on the dashboard. The owner stopped the email on 30 Dec 2026, so nothing is sent
-unless --email asks for it.
+It is read on the dashboard. I stopped the email on 30 Dec 2026, so nothing is sent unless
+--email asks for it.
 
     python -m jobs.daily_brief --dry-run     # writes preview_brief.html
     python -m jobs.daily_brief

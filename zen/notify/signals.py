@@ -10,7 +10,7 @@ rating actions and foreign investors' sector flows that reached zen since the la
              foreign investors bought and sold most (zen.data.fpi_sectors)
 
 Each part is empty without its table, so the brief never waits on one. Facts only: what a study
-of zen's history found about insider trades is on the owner's signals page, not here."""
+of zen's history found about insider trades is on my private signals page, not here."""
 
 from __future__ import annotations
 

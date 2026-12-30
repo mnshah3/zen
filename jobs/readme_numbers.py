@@ -1,6 +1,6 @@
-"""The numbers in README.md, rendered from committed outputs and the archive.
+"""The numbers in README.md and docs/in-detail.md, rendered from committed outputs and the archive.
 
-README.md is the project's public front page. Every figure in it that comes
+README.md is the project's public front page and docs/in-detail.md its long version. Every figure in them that comes
 from a backtest or from the archive sits between a pair of markers
 
     <!-- numbers:NAME:start -->
@@ -27,13 +27,13 @@ worst falls inside the held-back period, which no job writes: those use the
 same running-peak rule as metrics.json, and the whole-period worst falls
 computed the same way must equal metrics.json's or nothing is rendered.
 
-tests/test_readme_numbers.py checks every marked block in README.md against
+tests/test_readme_numbers.py checks every marked block in both pages against
 this output. The archive blocks are skipped when the database is absent,
 locked by a writer, or ends before ARCHIVE_AS_OF.
 
     python -m jobs.readme_numbers            # print every block
-    python -m jobs.readme_numbers --check    # exit 1 if README.md is out of date
-    python -m jobs.readme_numbers --write    # rewrite the marked blocks in README.md
+    python -m jobs.readme_numbers --check    # exit 1 if a page is out of date
+    python -m jobs.readme_numbers --write    # rewrite the marked blocks in both pages
 """
 
 from __future__ import annotations
@@ -56,6 +56,8 @@ from jobs.baseline_report import SHORT_LIVE_YEARS
 
 ROOT = Path(__file__).resolve().parents[1]
 README = "README.md"
+DETAIL = "docs/in-detail.md"
+FRONT_BLOCKS = ("headline", "summary", "caveat", "archive")      # on the front page; every other block is in DETAIL
 RUN = "data/backtest/v1_final"
 CHECK = "data/backtest/v1_final_check"
 ONE_SHOT = "data/backtest/v1_holdout"
@@ -63,7 +65,7 @@ CORRECTED = "data/backtest/v1_corrected"
 DB = "data/zen.duckdb"
 
 # The archive counts stop here. Moving it is a deliberate edit, followed by --write.
-ARCHIVE_AS_OF = "2026-09-23"
+ARCHIVE_AS_OF = "2026-12-29"
 ARCHIVE_BLOCKS = ("archive", "survivorship", "survivorship_months")
 SURVIVORSHIP_MONTHS = ("2015-03", "2023-06")      # plus the month of ARCHIVE_AS_OF
 
@@ -230,21 +232,23 @@ def run_blocks(root: Path) -> dict[str, str]:
     first_clock = (f"measured from the close of {day(split)} rather than the open, and "
                    if first["clock"].startswith("close of") else "")
     out["headline"] = wrap(
-        f"The answer, in a backtest over the whole {whole_years:.1f} years from "
-        f"{month(start)}: **{pct(head['strategy_cagr']['value'])} a year against "
-        f"{pct(rows['nifty500']['whole_period']['benchmark_cagr'])} for the Nifty 500 "
-        f"including dividends**, and {pct(head['universe_ew_cagr']['value'])} for every stock "
-        f"that passed its filters, bought in equal amounts. It beat "
-        f"{mk_p['strategy_percentile']:g}% of {mk_p['draws']} random portfolios picked from that "
-        f"same list under the same rules, whose median made {mk_p['random_median_pct']:.1f}% a "
-        f"year, and its worst fall was {pct(whole_dd['strategy'])} against "
-        f"{pct(whole_dd['nifty500'])} for the Nifty 500 and {pct(whole_dd['universe_ew'])} for "
-        f"that list. On the last {ft['years']:.1f} years, which the design had never seen, it "
-        f"made {one_dp(ft['strategy_cagr_pct'])}% a year against {one_dp(idx['nifty500'])}% for "
-        f"the Nifty 500 and {one_dp(ft['universe_ew_cagr_pct'])}% for that list equally "
-        f"weighted; the run on record from {RUNS[0][1]}, {first_clock}before two data faults "
-        f"were fixed with no stock-picking rule changed, gave "
-        f"{one_dp(first['strategy_cagr_pct'])}% ([below](#the-result)).")
+        f"Over {whole_years:.1f} years from {month(start)}, the ten stocks my rules ranked highest "
+        f"made **{pct(head['strategy_cagr']['value'])} a year in a backtest, against "
+        f"{pct(rows['nifty500']['whole_period']['benchmark_cagr'])} for the Nifty 500 with "
+        f"dividends**. On the last {ft['years']:.1f} years, which I held back until the rules were "
+        f"fixed, they made {one_dp(ft['strategy_cagr_pct'])}% a year against "
+        f"{one_dp(idx['nifty500'])}%. They also beat {mk_p['strategy_percentile']:g}% of "
+        f"{mk_p['draws']} random portfolios picked from the same list of stocks.")
+    out["summary"] = "\n".join([
+        f"| | Whole {whole_years:.1f} years, a year | Held-back {ft['years']:.1f} years, a year | Worst fall |",
+        "|---|---|---|---|",
+        f"| **My rules** | **{pct(head['strategy_cagr']['value'])}** | "
+        f"**{one_dp(ft['strategy_cagr_pct'])}%** | **{pct(whole_dd['strategy'])}** |",
+        f"| Every stock that passed the filters, in equal amounts | "
+        f"{pct(head['universe_ew_cagr']['value'])} | {one_dp(ft['universe_ew_cagr_pct'])}% | "
+        f"{pct(whole_dd['universe_ew'])} |",
+        f"| Nifty 500 with dividends | {pct(rows['nifty500']['whole_period']['benchmark_cagr'])} | "
+        f"{one_dp(idx['nifty500'])}% | {pct(whole_dd['nifty500'])} |"])
 
     # ---- history: three runs of the same rules
     lines = ["| Run | What changed | Held back, a year | Same universe, equal weight, "
@@ -502,6 +506,17 @@ def run_blocks(root: Path) -> dict[str, str]:
         f"{pct(tax['benchmark_growth_cagr'])} a year. Before {day(fund['hypothetical_before'])}, "
         f"the start of the index fund whose costs are used, that fund is hypothetical.")
 
+    # ---- what the front page says against its own headline
+    if ff["alpha_t"] >= 1.645 or min(ff["loading_t"]["HML"], ff["loading_t"]["WML"]) < 1.96:
+        raise ValueError("the front page's caveat no longer describes the factor regression")
+    out["caveat"] = wrap(
+        f"I don't read that as proof of skill. Most of the return comes from the market and from two "
+        f"well-known factors, value and momentum. What's left after them is "
+        f"{ff['alpha_annual_pct']:.1f}% a year, and it isn't statistically significant. The first valid run "
+        f"on the held-back years gave {one_dp(first['strategy_cagr_pct'])}% a year. I then fixed two "
+        f"faults in the data, changed no rule that picks stocks and ran it again. Both runs are on "
+        f"record.")
+
     # ---- the universe funnel
     fun = pd.read_csv(root / RUN / "universe_funnel.csv")
     size = fun["r7_mcap_computable"]
@@ -675,6 +690,26 @@ def replace_blocks(text: str, rendered: dict[str, str]) -> str:
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
+def page_of(name: str) -> str:
+    return README if name in FRONT_BLOCKS else DETAIL
+
+
+def from_docs(text: str) -> str:
+    """The block's links as docs/in-detail.md has to write them: one folder up."""
+    return re.sub(r"\]\((?!https?://|#|\.\./)", "](../", text)
+
+
+def read_pages(root: Path = ROOT) -> dict[str, str]:
+    """Every marked block of both pages; raises where one stands on the wrong page."""
+    have = {}
+    for page in (README, DETAIL):
+        for name, text in read_blocks((Path(root) / page).read_text(encoding="utf-8")).items():
+            if page_of(name) != page:
+                raise ValueError(f"{name} belongs in {page_of(name)}, not {page}")
+            have[name] = text
+    return have
+
+
 def render(root: Path = ROOT, db: Path | None = None) -> tuple[dict[str, str], dict[str, str]]:
     """(blocks, skipped): every block this module can render now, and the archive
     blocks it could not, with the reason."""
@@ -685,28 +720,29 @@ def render(root: Path = ROOT, db: Path | None = None) -> tuple[dict[str, str], d
         blocks |= archive_blocks(archive_counts(Path(db) if db else root / DB))
     except ArchiveUnavailable as e:
         skipped = {b: str(e) for b in ARCHIVE_BLOCKS}
-    return blocks, skipped
+    return {b: t if page_of(b) == README else from_docs(t) for b, t in blocks.items()}, skipped
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     g = ap.add_mutually_exclusive_group()
-    g.add_argument("--write", action="store_true", help="rewrite the marked blocks in README.md")
-    g.add_argument("--check", action="store_true", help="exit 1 if README.md is out of date")
+    g.add_argument("--write", action="store_true", help="rewrite the marked blocks in both pages")
+    g.add_argument("--check", action="store_true", help="exit 1 if a page is out of date")
     args = ap.parse_args(argv)
     blocks, skipped = render()
     for b, why in skipped.items():
         print(f"skipped {b}: {why}", file=sys.stderr)
-    path = ROOT / README
-    text = path.read_text(encoding="utf-8")
-    have = read_blocks(text)
+    have = read_pages()
     if args.write:
         missing = sorted(set(blocks) - set(have))
         if missing:
-            print(f"README.md has no markers for {missing}", file=sys.stderr)
+            print(f"no page has markers for {missing}", file=sys.stderr)
             return 1
-        path.write_text(replace_blocks(text, blocks), encoding="utf-8")
-        print(f"rewrote {len(blocks)} blocks in {path}")
+        for page in (README, DETAIL):
+            path = ROOT / page
+            mine = {b: t for b, t in blocks.items() if page_of(b) == page}
+            path.write_text(replace_blocks(path.read_text(encoding="utf-8"), mine), encoding="utf-8", newline="\n")
+            print(f"rewrote {len(mine)} blocks in {path}")
         return 0
     if args.check:
         stale = sorted(b for b in blocks if have.get(b) != blocks[b])

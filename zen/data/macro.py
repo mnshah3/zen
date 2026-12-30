@@ -1,6 +1,5 @@
-"""India's macro series, kept point in time: the policy rate and RBI's decisions, the rupee, government bonds
-(the owner, 16 Dec 2026: "how rupee appreciation depreciation, currency, bond rates, repo rates, cuts, hikes, how
-they relate to stock market"). Research data: no strategy reads it.
+"""India's macro series, kept point in time: the policy rate and RBI's decisions, the rupee, government bonds,
+kept to study how they relate to the stock market. Research data: no strategy reads it.
 
 SOURCES KEPT, AS CHECKED ON 16-17 DEC 2026 (free, no login, no key, an ordinary HTTP client)
   policy_rate   BIS central bank policy rates (stats.bis.org, dataflow WS_CBPOL, key D.IN), daily, CSV. For India,

@@ -1,7 +1,7 @@
 """zen as an MCP server: Claude (or any MCP client) can query zen's archive, read-only and
 point in time.
 
-    python C:/Users/mnsha/projects/zen/zen/mcp_server.py        # stdio; normally started by the client
+    python <zen>/zen/mcp_server.py        # stdio; normally started by the client
 
 Register it with Claude Code (once, from any folder):
 

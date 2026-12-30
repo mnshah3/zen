@@ -1,5 +1,5 @@
-"""What kind of news a headline or a filing is, by fixed word lists (23 Dec 2026, the owner: "make it really good";
-10 Nov: "analyse how price moves based on news, macros").
+"""What kind of news a headline or a filing is, by fixed word lists, kept to study how prices
+move on news.
 
 No model reads anything here: a headline's kind is the first list below whose words it holds, in the order written, and a
 filing's kind comes from NSE's own subject line (the words before its colon, zen/data/filing_types.py) with a few words of

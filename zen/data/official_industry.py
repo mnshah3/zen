@@ -1,5 +1,5 @@
-"""Official monthly industry statistics, kept point in time, and the NSE sectors each one informs (the
-owner, 30 Nov 2026: what moves a sector between results, from official sources only).
+"""Official monthly industry statistics, kept point in time, and the NSE sectors each one informs:
+what moves a sector between results, from official sources only.
 
 SOURCES KEPT, AS CHECKED ON 30 NOV 2026 (no login, no key, an ordinary HTTP client)
   IIP   the Index of Industrial Production, MoSPI's eSankhyiki API (api.mospi.gov.in, iip/getIIPData).

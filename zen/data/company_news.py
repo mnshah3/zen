@@ -90,7 +90,7 @@ NOT_NEWS = re.compile(r"stock price, news, quote|share price (today|live)|share 
                       # a page a program writes for every stock (23 Dec 2026: "Sun Pharma Share Price Highlights: Sun Pharma Stock
                       # Price History", about 40 a month in Mint's feed)
                       r"|\bshare price highlights\b|\bstock price history\b"
-                      # 28 Dec 2026, from the owner's held and followed names: data pages ("LIC Share Price - Live NSE: LICI Stock
+                      # 28 Dec 2026, from the names I hold and follow: data pages ("LIC Share Price - Live NSE: LICI Stock
                       # Price & Chart", "... Capital Structure: Equity, Debt, and Shareholding Pattern"), a results page that is a
                       # form ("Waaree Energies Q2 Results 2026 - Find Waaree Energies Q2 Earnings Result") and price guesses
                       # ("Where Could Waaree Energies Share Price be in the Next 5 Years?")
@@ -145,7 +145,7 @@ def unmangle(text: str) -> str:
         return text
 # outlets that publish machine-written notes on each day's price move or a rating model's output
 BOT_SOURCES = {"ad hoc news", "marketsmojo", "univest",
-               # 23 Dec 2026, the outlets the search brought to the owner's held and followed names in the week to 22 Dec:
+               # 23 Dec 2026, the outlets the search brought to the names I hold and follow in the week to 22 Dec:
                # notes a program writes from filings, prices or a model (scanx.trade 53, Kalkine India 23, TradingView 17,
                # Simply Wall St 7, Traders Union 6, Multibagg AI 4), and pages that are not news (IMDb, Sofascore, YouTube,
                # LinkedIn, Robinhood, Dealroom); regional copies of a story already carried elsewhere

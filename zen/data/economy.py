@@ -1,5 +1,4 @@
-"""India's economy, and the world's, in official figures kept point in time (the owner, 23 Dec 2026: "macro economics
-more data on that. all that cpi etc etc"). It adds to zen.data.official_industry (IIP, CPI headline and food, WPI
+"""India's economy, and the world's, in official figures kept point in time. It adds to zen.data.official_industry (IIP, CPI headline and food, WPI
 headline and food, GDP growth, the core industries) and zen.data.macro (the repo rate, RBI's decisions, the rupee,
 G-sec indices) and repeats none of them. Research data: no strategy reads it.
 

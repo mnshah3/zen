@@ -1,4 +1,4 @@
-"""Economic headlines by country (zen.data.world_news) as one small file for the owner's site: live/world_news.json.
+"""Economic headlines by country (zen.data.world_news) as one small file for my dashboard: live/world_news.json.
 
     python -m jobs.world_news --out OUT.json --prev PREV.json        # the quarter-hours since the file before
     python -m jobs.world_news --out OUT.json --hours 72              # a first file

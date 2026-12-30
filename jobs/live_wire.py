@@ -1,5 +1,4 @@
-"""The day's filings as NSE publishes them, for the owner's site's wire (29 Oct 2026, the owner:
-"where is the breaking news part that gives me updates"): live/filings.json.
+"""The day's filings as NSE publishes them, for the news wire on my dashboard: live/filings.json.
 
     python -m jobs.live_wire                 # today's filings so far (IST)
     python -m jobs.live_wire --days 2        # and yesterday's
@@ -11,7 +10,7 @@ reads it through its own /api/wire. Each filing: its time, the symbol, the compa
 less the call schedules, recordings and transcripts), the subject and NSE's link. Newest first;
 nothing is summarised.
 
-THE RESULTS' FIGURES (2 Nov 2026, the owner: "I didn't even know Reliance had results")
+THE RESULTS' FIGURES (added 2 Nov 2026)
 
     python -m jobs.live_wire --results-out live/results.json --prev live/results.json
 
@@ -201,7 +200,7 @@ def _fetch_results(prev_path: str | None, out_path: str) -> None:
 
 
 # ---------------------------------------------------------------- FII and DII the evening they are published
-# 25 Nov 2026, the owner, on the site's Flows panel standing at 20 Nov: "why hasn't this updated". NSE publishes the session's
+# 25 Nov 2026: the dashboard's Flows panel was standing at 20 Nov. NSE publishes the session's
 # provisional FII and DII cash figures in the evening (19:00 to 19:30 IST), and the archive read them the next morning
 # (jobs.update_market_daily in the morning brief), so the site had them a day late, and after a holiday two. With --flows-out
 # the wire reads the same endpoint with the same parser each round and publishes live/flows.json: the latest session's rows,

@@ -68,7 +68,7 @@ log = logging.getLogger(__name__)
 STUDY = "news_reaction"
 ROOT = Path(__file__).resolve().parents[1]
 
-# The four filing families the user cares about, taken from the regex column,
+# The four filing families I care about, taken from the regex column,
 # then cleaned with NSE's OWN announcement subtype. The regex `orders` bucket is
 # 44% precise and roughly a quarter of it is SEBI/GST/NCLT orders AGAINST the
 # company -- opposite sign, pooled in with order wins, and its share ran from 0%
@@ -871,7 +871,7 @@ def entry_rules(panel: pth.Panel, ev: pd.DataFrame, label: str,
 def fill_probability_table(panel: pth.Panel, ev: pd.DataFrame) -> pd.DataFrame:
     """The consolation deliverable: a measured distribution, not a prediction.
 
-    Survives a null intact, because it forecasts nothing. It answers the user's
+    Survives a null intact, because it forecasts nothing. It answers my
     question -- "bid at what price" -- in the only form the evidence supports:
     here is how often a stock like this one came back to your bid, here is what
     you saved when it did, and here is what the ones that never came back went

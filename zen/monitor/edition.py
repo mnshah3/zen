@@ -14,7 +14,7 @@ email itself is unchanged. Two halves:
   owner-only section shows (zen.notify.signals).
 
 No model is asked anything here. A story keeps its https link and the picture its own feed carried
-(news.py _image), as the email links it; the dashboard shows pictures on the owner's site only.
+(news.py _image), as the email links it; the dashboard shows pictures on my private site only.
 Fields added after the first editions (a story's link and img, a filing's address, signals) are
 optional: the page reads editions without them. Schema 1.
 """

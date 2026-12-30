@@ -1,6 +1,6 @@
-"""README.md's figures against the files they come from.
+"""The figures of README.md and docs/in-detail.md against the files they come from.
 
-Every block of README.md between `<!-- numbers:NAME:start -->` and
+Every block of the two pages between `<!-- numbers:NAME:start -->` and
 `<!-- numbers:NAME:end -->` must equal what jobs/readme_numbers.py renders
 from the committed results (data/backtest/v1_final and the runs it is compared
 with) and, when the database is there, from data/zen.duckdb counted up to
@@ -11,6 +11,7 @@ passed: the skip names them. Fix a failure with
 
 from __future__ import annotations
 
+import re
 import textwrap
 from pathlib import Path
 
@@ -28,7 +29,7 @@ def rendered():
 
 @pytest.fixture(scope="module")
 def readme_blocks():
-    return rn.read_blocks((ROOT / "README.md").read_text(encoding="utf-8"))
+    return rn.read_pages(ROOT)
 
 
 def test_every_block_has_a_generator_and_every_generator_a_block(rendered, readme_blocks):
@@ -40,7 +41,7 @@ def test_every_block_has_a_generator_and_every_generator_a_block(rendered, readm
 def test_every_marked_block_equals_what_the_generator_renders(rendered, readme_blocks):
     blocks, skipped = rendered
     stale = [name for name, text in blocks.items() if readme_blocks[name] != text]
-    assert not stale, f"README.md is out of date in {stale}: run python -m jobs.readme_numbers --write"
+    assert not stale, f"out of date: {stale}: run python -m jobs.readme_numbers --write"
     if skipped:
         pytest.skip("archive blocks not checked: " + "; ".join(sorted(set(skipped.values()))))
 
@@ -54,9 +55,23 @@ def test_without_the_database_only_the_archive_blocks_are_skipped(rendered, tmp_
 
 def test_writing_an_up_to_date_readme_changes_nothing(rendered):
     blocks, _ = rendered
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    fresh = rn.replace_blocks(text, blocks)
-    assert rn.read_blocks(fresh) == rn.read_blocks(rn.replace_blocks(fresh, blocks))
+    for page in (rn.README, rn.DETAIL):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        fresh = rn.replace_blocks(text, blocks)
+        assert rn.read_blocks(fresh) == rn.read_blocks(rn.replace_blocks(fresh, blocks))
+
+
+def test_every_link_of_the_two_pages_leads_somewhere():
+    for page in (rn.README, rn.DETAIL):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        for target in re.findall(r"\]\((?!https?://)([^)]*)\)", text):
+            path, _, anchor = target.partition("#")
+            to = (ROOT / page).parent / path if path else ROOT / page
+            assert to.exists(), f"{page}: {target}"
+            if anchor:
+                heads = [re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-")
+                         for h in re.findall(r"^#{1,6} (.+)$", to.read_text(encoding="utf-8"), re.M)]
+                assert anchor in heads, f"{page}: {target}"
 
 
 def test_malformed_markers_are_refused():
