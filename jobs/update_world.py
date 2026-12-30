@@ -19,24 +19,25 @@ import requests
 from zen.data import world as w
 
 log = logging.getLogger(__name__)
-ORDER = ["countries", "weo", "cpi", "fx", "trade_month", "policy", "wb", "trade_goods"]
+ORDER = ["countries", "weo", "cpi", "fx", "trade_month", "policy", "wb", "trade_goods", "trade_share"]
 
 
-def goods(session, root: Path, m: dict, today, zip_path: str | None, version: str | None):
+def goods(session, root: Path, m: dict, today, zip_path: str | None, version: str | None, name: str = "trade_goods"):
     """CEPII's file, read when it is a newer release than the one held. None when the release held is the newest."""
+    url, read = (w.BACI, w.baci_points) if name == "trade_goods" else (w.BACI_LONG, w.share_points)
     v = version or w.baci_newest(session, today)
-    if not v or (not zip_path and (m.get("trade_goods") or {}).get("edition") == v and w.path("trade_goods", root).exists()):
+    if not v or (not zip_path and (m.get(name) or {}).get("edition") == v and w.path(name, root).exists()):
         return None, v
     if zip_path:
-        return w.baci_points(zip_path), v
+        return read(zip_path), v
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp) / "baci.zip"
-        with session.get(w.BACI.format(v=v), timeout=w.TIMEOUT, headers=w.BROWSER, stream=True) as r:
+        with session.get(url.format(v=v), timeout=w.TIMEOUT, headers=w.BROWSER, stream=True) as r:
             r.raise_for_status()
             with p.open("wb") as f:
                 for part in r.iter_content(1 << 20):
                     f.write(part)
-        return w.baci_points(p), v
+        return read(p), v
 
 
 def main(argv=None) -> int:
@@ -66,13 +67,17 @@ def main(argv=None) -> int:
                 extra = {"last": last}
             elif n == "wb":
                 df = w.fetch_wb(session, set(w.load("countries", a.root)["iso3"]), today.year)
-            elif n == "trade_goods":
-                df, v = goods(session, a.root, m, today, a.baci, a.baci_version)
+            elif n in ("trade_goods", "trade_share"):
+                df, v = goods(session, a.root, m, today, a.baci, a.baci_version, n)
                 if df is None:
-                    log.info("trade_goods: release %s held", v)
+                    log.info("%s: release %s held", n, v)
                     ok += 1
                     continue
                 extra = {"edition": v}
+                if n == "trade_share":
+                    df, rivals = df
+                    w.save("trade_rivals", rivals, a.root)
+                    log.info("trade_rivals: %d rows", len(rivals))
             else:
                 raise ValueError(f"no such source: {n}")
             wrote = w.save(n, df, a.root)

@@ -2,13 +2,18 @@ name: world data (every country's economy)
 
 # Every country's economy and India's trade with each into data/world (zen/data/world.py): the IMF's World Economic Outlook,
 # consumer prices, exchange rates and India's trade by partner; the BIS's policy rates; the World Bank's indicators; and
-# CEPII's goods by partner, read again only when a newer yearly release is out (each January, a 300 MB file). Research data,
-# read by no strategy. Twice a week: most series are monthly. A minute without CEPII's file, about five with it.
+# CEPII's goods by partner, read again only when a newer yearly release is out (each January, a 300 MB file
+# and its longer edition from 2012, 1.3 GB). Research data,
+# read by no strategy. Twice a week: most series are monthly. A minute without CEPII's files, about fifteen with them.
 
 on:
   schedule:
     - cron: "40 1 * * 2,5"               # 07:10 IST on Tuesdays and Fridays
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Sources to read, commas between (empty: every one)"
+        default: ""
 
 permissions:
   contents: write
@@ -20,7 +25,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +37,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-lock.txt
       - run: pip install -r requirements-lock.txt
-      - run: python -m jobs.update_world
+      - run: python -m jobs.update_world --only "$ONLY"
+        env:
+          ONLY: ${{ inputs.only }}
       - name: commit new data
         run: |
           git config user.name  "zen-bot"

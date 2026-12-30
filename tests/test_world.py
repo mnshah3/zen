@@ -129,3 +129,26 @@ def test_the_job_publishes_columns_and_rows(tmp_path, monkeypatch):
     j = json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))
     assert j["cols"] == ["dt", "c", "k", "t", "src", "u"] and j["upto"] == "20261229120000"
     assert j["rows"] == [["2026-12-29T12:00:00Z", ["BRA"], "prices", "Brazil Inflation Gauge Tops 5% After GDP Dip", "riotimesonline.com", "https://riotimesonline.com/a"]]
+
+
+def test_a_share_is_kept_every_year_with_what_the_partner_bought_from_everyone(tmp_path):
+    p = tmp_path / "b.zip"
+    head = "t,i,j,k,v,q\n"
+    y1 = head + "2012,699,842,300490,400,1\n2012,156,842,300410,600,1\n2012,156,699,300410,50,1\n2012,699,276,300490,3,1\n2012,276,842,300490,4,1\n"
+    y2 = head + "2013,699,842,300490,1500,1\n2013,156,842,300490,1500,1\n2013,276,842,300490,10,1\n"
+    y3 = head + "2014,156,842,300490,2000,1\n"
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("country_codes_V202601.csv", "country_code,country_name,country_iso2,country_iso3\n699,India,IN,IND\n842,USA,US,USA\n156,China,CN,CHN\n276,Germany,DE,DEU\n")
+        for y, t in ((2012, y1), (2013, y2), (2014, y3)):
+            z.writestr(f"BACI_HS12_Y{y}_V202601.csv", t)
+    d, r = w.share_points(p, chunk=2)
+    assert d.values.tolist() == [[2012, "USA", "3004", 400.0, 1004.0], [2013, "USA", "3004", 1500.0, 3010.0], [2014, "USA", "3004", 0.0, 2000.0]]      # Germany never bought enough
+    got = {(a, c): v for a, _, c, v in r.values.tolist()}
+    assert got[(2012, "WLD")] == 1007 and got[(2012, "CHN")] == 600 and got[(2012, "IND")] == 403      # what India itself buys is in none of them
+    assert (2012, "DEU") not in got and (2013, "DEU") not in got and (2014, "IND") not in got
+
+
+def test_the_workflow_reads_every_source_when_none_is_named():
+    from pathlib import Path
+    y = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "world_data.yml").read_text(encoding="utf-8")
+    assert '--only "$ONLY"' in y and "ONLY: ${{ inputs.only }}" in y

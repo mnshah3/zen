@@ -15,6 +15,11 @@ Sources, all public and read without a key:
                 for exports the partner's imports of that heading from everyone (`world`). BACI reconciles what the two sides
                 report, so its totals differ from trade_month's where goods pass through a port of transit (the Netherlands):
                 it is used for what the goods are, not for how much. It files Taiwan as "Other Asia, nes" (S19).
+  trade_share   CEPII BACI in its longer edition (HS 2012, from 2012): for each partner and four-digit heading India has sold at
+                least SHARE_FLOOR of in some year, India's sales and the partner's imports from everyone, every year, so that a
+                rise in exports can be split into a larger market and a larger share of it.
+  trade_rivals  The same edition: what each country sold of each heading to all countries but India (WLD is everyone), those
+                with RIVAL or more of the heading, and India whatever its share.
 
 A store is rewritten only when what it holds changed. A read that comes back much smaller than the store is refused.
 """
@@ -44,13 +49,15 @@ WB = {"NE.EXP.GNFS.ZS": "exports_gdp", "NE.IMP.GNFS.ZS": "imports_gdp", "FI.RES.
 WB_API = "https://api.worldbank.org/v2"
 BIS_POLICY = "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip"
 BACI = "https://www.cepii.fr/DATA_DOWNLOAD/baci/data/BACI_HS22_V{v}.zip"
+BACI_LONG = "https://www.cepii.fr/DATA_DOWNLOAD/baci/data/BACI_HS12_V{v}.zip"
+SHARE_FLOOR, RIVAL = 1000.0, 0.01                              # US$ thousand in some year; a share of the heading's world trade
 INDIA = 699                                                    # India's code in BACI
 IMF_CODES = {"KOS": "XKX", "WBG": "PSE", "G163": "EMU"}        # the IMF's own codes, as the World Bank's; the euro area
 BACI_CODES = {"S19": "TWN"}
 FLOOR = 100.0                                                  # US$ thousand: a heading below it with a partner in a year is left out
 KEYS = {"countries": ["iso3"], "weo": ["country", "indicator", "year"], "cpi": ["country", "period"], "fx": ["country", "period"],
         "policy": ["country", "date"], "wb": ["country", "indicator", "year"], "trade_month": ["partner", "period"],
-        "trade_goods": ["year", "flow", "partner", "hs4"]}
+        "trade_goods": ["year", "flow", "partner", "hs4"], "trade_share": ["year", "partner", "hs4"], "trade_rivals": ["year", "hs4", "exporter"]}
 START = 2010
 
 
@@ -157,6 +164,41 @@ def baci_points(path, chunk: int = 2_000_000) -> pd.DataFrame:
         out.append(both[both["value"] >= FLOOR])
     d = pd.concat(out)
     return tidy("trade_goods", d[d["partner"].map(is_country)][["year", "flow", "partner", "hs4", "value", "world"]].round({"value": 1, "world": 1}))
+
+
+def share_points(path, chunk: int = 2_000_000) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """India's sales against each partner's imports from everyone, and who else sells each heading, from a BACI zip."""
+    z = zipfile.ZipFile(path)
+    names = z.namelist()
+    codes = pd.read_csv(z.open(next(n for n in names if n.startswith("country_codes"))), encoding="utf-8")
+    iso = codes.set_index("country_code")["country_iso3"].replace(BACI_CODES).to_dict()
+    add = lambda p: pd.concat(p).groupby(level=[0, 1]).sum()      # noqa: E731
+    cells, rivals = [], []
+    for n in sorted(x for x in names if re.match(r"BACI_HS\d\d_Y\d{4}_", x)):
+        year = int(re.search(r"_Y(\d{4})_", n).group(1))
+        ind, tot, sold = [], [], []
+        for c in pd.read_csv(z.open(n), usecols=["i", "j", "k", "v"], dtype={"i": "int32", "j": "int32", "k": str, "v": "float64"}, chunksize=chunk):
+            c["h"] = c["k"].str.zfill(6).str[:4]
+            c = c[c["j"] != INDIA]
+            ind.append(c[c["i"] == INDIA].groupby(["j", "h"])["v"].sum())
+            tot.append(c.groupby(["j", "h"])["v"].sum())
+            sold.append(c.groupby(["i", "h"])["v"].sum())
+        x, w, s = add(ind), add(tot), add(sold)
+        t = pd.DataFrame({"value": x.reindex(w.index).fillna(0.0), "world": w})
+        t.index.names = ["p", "hs4"]
+        cells.append(t.reset_index().assign(year=year))
+        whole = s.groupby(level=1).sum()
+        s = s.rename("value").rename_axis(["p", "hs4"]).reset_index()
+        s = s[(s["value"] >= RIVAL * s["hs4"].map(whole)) | (s["p"] == INDIA)]
+        s["exporter"] = s["p"].map(iso)
+        rivals.append(pd.concat([s[["hs4", "exporter", "value"]], whole.rename("value").rename_axis("hs4").reset_index().assign(exporter="WLD")]).assign(year=year))
+    d = pd.concat(cells, ignore_index=True)
+    top = d.groupby(["p", "hs4"])["value"].transform("max")
+    d = d[top >= SHARE_FLOOR]
+    d = d.assign(partner=d["p"].map(iso))
+    r = pd.concat(rivals, ignore_index=True)
+    return (tidy("trade_share", d[d["partner"].map(is_country)][["year", "partner", "hs4", "value", "world"]].round({"value": 1, "world": 1})),
+            tidy("trade_rivals", r[r["exporter"].map(is_country)][["year", "hs4", "exporter", "value"]].round({"value": 1})))
 
 
 def tidy(name: str, df: pd.DataFrame) -> pd.DataFrame:
