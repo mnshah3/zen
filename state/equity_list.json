@@ -7439,6 +7439,12 @@
 "listed": "2022-11-22",
 "series": "EQ"
 },
+"KBUILD": {
+"face_value": 10.0,
+"isin": "INE1L6W01015",
+"listed": "2026-12-30",
+"series": "BE"
+},
 "KCP": {
 "face_value": 1.0,
 "isin": "INE805C01028",
@@ -8877,7 +8883,7 @@
 "face_value": 10.0,
 "isin": "INE1FZX01016",
 "listed": "2026-12-15",
-"series": "BE"
+"series": "EQ"
 },
 "MEIL": {
 "face_value": 10.0,
@@ -12389,6 +12395,12 @@
 "listed": "2014-03-18",
 "series": "EQ"
 },
+"SDE": {
+"face_value": 2.0,
+"isin": "INE0H1W01021",
+"listed": "2026-12-30",
+"series": "EQ"
+},
 "SEAMECLTD": {
 "face_value": 10.0,
 "isin": "INE497B01018",
@@ -13709,6 +13721,12 @@
 "listed": "2005-02-18",
 "series": "EQ"
 },
+"SUPREET": {
+"face_value": 2.0,
+"isin": "INE0LDS01021",
+"listed": "2026-12-30",
+"series": "EQ"
+},
 "SUPREME": {
 "face_value": 10.0,
 "isin": "INE822E01011",
@@ -14129,7 +14147,7 @@
 "listed": "2002-01-21",
 "series": "EQ"
 },
-"TCIEXP": {
+"TCIEXG": {
 "face_value": 2.0,
 "isin": "INE586V01016",
 "listed": "2016-12-15",
