@@ -12051,7 +12051,7 @@
 "face_value": 10.0,
 "isin": "INE531X01018",
 "listed": "2026-08-17",
-"series": "EQ"
+"series": "BE"
 },
 "SAIL": {
 "face_value": 10.0,
@@ -14481,6 +14481,12 @@
 "face_value": 1.0,
 "isin": "INE280A01028",
 "listed": "2004-09-24",
+"series": "EQ"
+},
+"TITANSEC": {
+"face_value": 10.0,
+"isin": "INE090D01017",
+"listed": "2027-01-01",
 "series": "EQ"
 },
 "TMB": {
