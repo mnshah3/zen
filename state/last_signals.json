@@ -1,11 +1,12 @@
 {
-"asof": "2026-12-30",
+"asof": "2026-12-31",
 "keys": [
 "momentum_12_1:buy:AEROFLEX",
 "momentum_12_1:buy:ATHERENERG",
 "momentum_12_1:buy:BLISSGVS",
 "momentum_12_1:buy:INDSWFTLAB",
 "momentum_12_1:buy:KSHINTL",
+"momentum_12_1:buy:RATNAVEER",
 "momentum_12_1:buy:RUBICON",
 "momentum_12_1:buy:SANSERA",
 "momentum_12_1:buy:SBC",
@@ -13,7 +14,6 @@
 "momentum_12_1:buy:SPORTKING",
 "momentum_12_1:buy:STLTECH",
 "momentum_12_1:buy:TBZ",
-"momentum_12_1:buy:TFCILTD",
 "momentum_12_1:buy:UFBL",
 "momentum_12_1:buy:WELCORP"
 ]
