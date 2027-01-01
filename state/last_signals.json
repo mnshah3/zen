@@ -1,5 +1,5 @@
 {
-"asof": "2026-12-31",
+"asof": "2027-01-01",
 "keys": [
 "momentum_12_1:buy:AEROFLEX",
 "momentum_12_1:buy:ATHERENERG",
@@ -7,14 +7,14 @@
 "momentum_12_1:buy:INDSWFTLAB",
 "momentum_12_1:buy:KSHINTL",
 "momentum_12_1:buy:RATNAVEER",
+"momentum_12_1:buy:RAYMOND",
 "momentum_12_1:buy:RUBICON",
 "momentum_12_1:buy:SANSERA",
-"momentum_12_1:buy:SBC",
 "momentum_12_1:buy:SHREEJISPG",
+"momentum_12_1:buy:SKYGOLD",
 "momentum_12_1:buy:SPORTKING",
 "momentum_12_1:buy:STLTECH",
 "momentum_12_1:buy:TBZ",
-"momentum_12_1:buy:UFBL",
-"momentum_12_1:buy:WELCORP"
+"momentum_12_1:buy:UFBL"
 ]
 }
