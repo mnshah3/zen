@@ -2603,12 +2603,6 @@
 "listed": "2000-06-28",
 "series": "EQ"
 },
-"CAMLIN-RE1": {
-"face_value": 1.0,
-"isin": "INE052I20024",
-"listed": "2026-12-28",
-"series": "BE"
-},
 "CAMLINFINE": {
 "face_value": 1.0,
 "isin": "INE052I01032",
@@ -5763,7 +5757,7 @@
 "face_value": 10.0,
 "isin": "INE759V01019",
 "listed": "2016-12-14",
-"series": "EQ"
+"series": "BZ"
 },
 "HEALTHX": {
 "face_value": 10.0,
@@ -15297,7 +15291,7 @@
 "face_value": 10.0,
 "isin": "INE048C01025",
 "listed": "2024-04-03",
-"series": "BE"
+"series": "EQ"
 },
 "VIDHIING": {
 "face_value": 1.0,
